@@ -24,11 +24,11 @@
 
 ### 从信息清单改写成论证链
 
-默认论证单位为：**问题/主张 → 必要证据 → 解释 → 对后续的影响**。标题应尽可能写成可判断的完整主张，而不是“Results”或“Discussion”；每页只推进一个主要思想，并删去不能服务该思想的内容。[SC-01](source-catalog.md#sc-01) Assertion–evidence 研究支持用主张标题配合视觉证据，但该结构应被视为默认策略，不是所有过渡页和方法页的硬性格式。[SC-03](source-catalog.md#sc-03) [SC-41](source-catalog.md#sc-41)
+默认论证单位为：**问题/主张 → 必要证据 → 解释 → 对后续的影响**。每页只推进一个主要交流目标；多个 panel 可以共同完成一次比较、机制解释或决策。Evidence-bearing slides 的标题尽可能写成可判断的完整主张，而不是“Results”或“Discussion”。[SC-01](source-catalog.md#sc-01) Assertion–evidence 研究支持用主张标题配合视觉证据，但它不是所有页面的硬性格式；question framing、method overview、workflow、timeline、divider 和 backup 可用问题式或描述式标题。[SC-03](source-catalog.md#sc-03) [SC-41](source-catalog.md#sc-41)
 
 ### 用时间而不是页数控制范围
 
-项目默认按约 **0.7–1.2 张内容页/分钟**估算，再依据图的复杂度、听众熟悉度和互动环节修正。短报告更接近“一分钟一页”，复杂结果可停留更久；不能为了满足页数而压缩字体或把多个 panel 塞在同页。[SC-01](source-catalog.md#sc-01) [SC-02](source-catalog.md#sc-02)
+项目可先按约 **0.7–1.2 张内容页/分钟**做容量预估，但这只是 pacing heuristic。Transition 可能只有数秒，简单结果约 30–60 秒，复杂证据页可能需要 1–3 分钟；拆页依据是认知任务是否发生切换，而不是固定秒数。不能为了满足页数而压缩字体或把多个独立结论塞在同页，最终以 rehearsal 为准。[SC-01](source-catalog.md#sc-01) [SC-02](source-catalog.md#sc-02)
 
 ### 结果图采用固定讲解协议
 
@@ -40,7 +40,7 @@
 4. 观察结果是什么，效应或不确定性多大？
 5. 它支持什么、不支持什么？下一页为何出现？
 
-这一顺序综合了 Journal Club 的逐图解读指南和科研幻灯片的一页一意原则。[SC-10](source-catalog.md#sc-10) [SC-11](source-catalog.md#sc-11)
+这一顺序综合了 Journal Club 的逐图解读指南和“每页聚焦一个主要交流目标”的科研幻灯片原则。[SC-10](source-catalog.md#sc-10) [SC-11](source-catalog.md#sc-11)
 
 ## 场景选择
 
@@ -223,9 +223,13 @@
 {
   "slide_id": "R2",
   "purpose": "evidence",
+  "communicative_goal": "compare treatment and control under hypoxia",
+  "title_mode": "assertion",
+  "title": "Treatment X restores the stress response",
   "assertion": "Treatment X restores the stress response",
   "evidence_refs": ["paper.pdf#page=7:fig=3b"],
-  "visual_plan": "crop Figure 3b; retain axes and legend",
+  "evidence_structure": "paired comparison panels with a shared scale",
+  "visual_plan": "crop Figure 3b; retain axes, uncertainty and legend",
   "citation_ids": ["doi:10.xxxx/xxxx"],
   "speaker_notes": ["orient", "observe", "interpret", "transition"],
   "target_seconds": 55,
@@ -233,8 +237,10 @@
 }
 ```
 
+`assertion` 对 evidence-bearing slides 通常存在；对 divider、timeline、question framing 或 method overview 可为 `null`，但 `communicative_goal` 与 `title` 始终必填。
+
 验收时检查：主线是否回答场景核心任务；所有科学主张能否追溯到输入；图、引用和口头解释是否一致；最后一页是否触发预期动作；总秒数是否低于可用时长。
 
 ## 引用来源
 
-本指南使用 [SC-01](source-catalog.md#sc-01)、[SC-02](source-catalog.md#sc-02)、[SC-03](source-catalog.md#sc-03)、[SC-10](source-catalog.md#sc-10)–[SC-24](source-catalog.md#sc-24)、[SC-32](source-catalog.md#sc-32) 与 [SC-41](source-catalog.md#sc-41)。完整书目信息、URL、证据等级和局限见 [source-catalog.md](source-catalog.md)。
+本指南使用 [SC-01](source-catalog.md#sc-01)、[SC-02](source-catalog.md#sc-02)、[SC-03](source-catalog.md#sc-03)、[SC-10](source-catalog.md#sc-10)–[SC-24](source-catalog.md#sc-24)、[SC-32](source-catalog.md#sc-32) 与 [SC-41](source-catalog.md#sc-41)。完整书目信息、URL、证据角色、`evidence_type` 和局限见 [source-catalog.md](source-catalog.md)。

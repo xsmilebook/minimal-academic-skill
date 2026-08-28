@@ -1,6 +1,6 @@
 # Slide Skill 设计与具体实现规范
 
-本文件定义一个面向科研工作者、以**可编辑 PPTX + speaker notes**为主输出的 Codex skill。所有“项目决定”均是可实施的工程选择；工具能力与设计方法另行标注来源。
+本文件定义一个面向科研工作者、以**可编辑 PPTX + speaker notes**为主输出的 evidence-informed Codex skill。系统目标是降低听众理解科学主张与证据的成本，同时不牺牲科学完整性。所有 `P` 级“项目决定”均是可配置的工程选择；认知/感知证据、科研实践和工具能力分别标注来源。
 
 ## 目录
 
@@ -106,7 +106,7 @@ constraints:
 - `SourceRecord`：文件哈希、页码/幻灯片号、DOI/URL、许可、提取方式。
 - `Claim`：文本、证据来源、置信度、是否为作者/用户/skill 推断。
 - `FigureAsset`：原始边界、裁切边界、分辨率、panel、caption、颜色语义。
-- `SlidePlan`：目的、assertion、视觉计划、notes、目标秒数、引用。
+- `SlidePlan`：主要交流目标、标题模式、可选 assertion、dominant evidence structure、视觉计划、notes、目标秒数、引用。
 - `DeckPlan`：场景、受众、总主张、叙事段落、主题和版本。
 
 生成器只接受通过 JSON Schema 验证的 `DeckPlan`，防止模型直接拼接坐标和不一致对象。
@@ -157,11 +157,11 @@ dist/<job-id>/
 
 ### 4. Storyboard
 
-生成 `DeckPlan`，计算每段和每页目标秒数。应用一页一意、结论式标题和主视觉原则。[SC-01](source-catalog.md#sc-01) 若总时间超限，按优先级移动到 backup，而不是缩字。Storyboard 是内容审批点；自动模式可继续，但仍保存 diffable JSON。
+生成 `DeckPlan`，计算每段和每页目标秒数。每页只设一个主要交流目标；evidence-bearing slides 默认采用 assertion title，question framing、method overview、timeline、divider 和 backup 可使用问题式或描述式标题。多个 panel 可以共同组成一个 dominant evidence structure。[SC-01](source-catalog.md#sc-01) [SC-41](source-catalog.md#sc-41) 若总时间超限，按优先级移动到 backup，而不是缩字。逐页时间是 pacing heuristic，最终由 rehearsal 校准。Storyboard 是内容审批点；自动模式可继续，但仍保存 diffable JSON。
 
 ### 5. Asset preparation
 
-选择、裁切、转码、去外部空白和生成预览；禁止使用生成式修复重建科学数据。简单机制图可用 SVG 重新绘制，但要保存来源映射。每个资产写入 SHA-256、许可和处理链。
+选择、裁切、转码、去外部空白和生成预览；禁止使用生成式修复重建科学数据。Figure planner 先声明 audience task（定位、比较、排序、估计、看分布或追踪路径），再决定 panel 组合、共同尺度、direct labeling、uncertainty 和 annotation。简单机制图可用 SVG 重新绘制，但要保存来源映射。每个资产写入 SHA-256、许可和处理链。Graphical perception 与视觉数据沟通的判断依据见 [SC-46](source-catalog.md#sc-46) 和 [SC-47](source-catalog.md#sc-47)。
 
 ### 6. PPTX composition
 
@@ -187,8 +187,10 @@ type SlideContext = {
   notes: SpeakerNoteBlock;
 };
 
-addAssertionTitle(ctx, { text, kicker? });
+addTitle(ctx, { text, mode: "assertion" | "question" | "descriptive", kicker? });
 addFigurePanel(ctx, { assetId, crop, label?, altText });
+addComparisonGroup(ctx, { panels, sharedScale, directLabels });
+addUncertaintyEncoding(ctx, { kind, definition, sampleSize });
 addTakeaway(ctx, { text, confidence? });
 addCitationFooter(ctx, { citationIds });
 addStatusTag(ctx, { state: "preliminary" | "replicated" | "blocked" });
@@ -197,7 +199,7 @@ addSpeakerNotes(ctx, notes);
 
 ### 最小组件集
 
-- Cover、section divider、assertion title、figure panel、comparison、process/model、timeline、evidence matrix、compact table、quote/data callout、takeaway、citation footer、progress marker、backup marker。
+- Cover、section divider、三类 title、figure panel、comparison group、process/model、timeline、evidence matrix、compact table、uncertainty encoding、quote/data callout、takeaway、citation footer、progress marker、backup marker。
 - 每个组件声明：所需数据、最小/最大尺寸、文本容量、无障碍字段、溢出策略。
 - 布局函数只能通过网格和 token 定位；若内容超限，返回错误并建议拆页，不自动缩到阈值以下。
 
@@ -252,7 +254,7 @@ python-pptx 适合读取和修改常见对象，但复杂 OOXML、备注和嵌�
 
 `qa-accessibility`：对比度、阅读顺序、alt text、仅颜色编码、语言标记。阈值使用 WCAG 4.5:1/3:1 和 Microsoft PowerPoint 无障碍要求。[SC-06](source-catalog.md#sc-06) [SC-07](source-catalog.md#sc-07)
 
-`qa-science`：缺单位、缺图例、裁掉比例尺、声明与来源不一致、推断未标记、引用缺失。
+`qa-science`：缺单位/图例/样本量/误差定义、裁掉比例尺、比较 panel 尺度不一致且未标、数据颜色被主题覆盖、声明与来源不一致、推断未标记、引用缺失。
 
 `qa-timing`：备注秒数求和、段落比例、关键结果出现时间、超时风险。
 
@@ -277,14 +279,14 @@ python-pptx 适合读取和修改常见对象，但复杂 OOXML、备注和嵌�
 
 | 层 | 指标 | 判定方式 |
 |---|---|---|
-| 科学忠实 | 主张可追溯、数值/单位/限定词一致、无伪造 | 来源抽查 + 规则 |
-| 叙事质量 | 场景匹配、一页一意、关键结果及时出现、结尾闭环 | 双盲专家 rubric |
-| 视觉可用 | 溢出、字号、对比度、裁图、层级、节奏 | 自动检查 + montage 盲评 |
+| 科学忠实 | 主张可追溯、数值/单位/不确定性/限定词一致、无伪造 | 来源抽查 + 规则 |
+| 叙事质量 | 场景匹配、每页一个主要交流目标、关键结果及时出现、结尾闭环 | 双盲专家 rubric |
+| 视觉可用 | 溢出、字号、对比度、裁图、层级、节奏、比较成本 | 自动检查 + montage 盲评 |
 | 工程稳健 | 可重复构建、跨平台渲染、notes/引用完整、失败可诊断 | CI 与回归测试 |
 
 ### Rubric（每项 1–5）
 
-`audience fit`、`story coherence`、`evidence selection`、`scientific integrity`、`visual hierarchy`、`readability`、`citation completeness`、`timing`、`actionable ending`。另设硬失败：伪造数据、错配来源、裁掉关键轴/比例尺、主讲页越界、文件无法打开。
+`audience fit`、`story coherence`、`evidence selection`、`scientific integrity`、`visual hierarchy`、`graphical comparison`、`uncertainty communication`、`readability`、`citation completeness`、`timing`、`actionable ending`。另设硬失败：伪造数据、错配来源、裁掉关键轴/比例尺、隐藏不确定性、主讲页越界、文件无法打开。
 
 ### 对照与回归
 
@@ -359,4 +361,4 @@ python-pptx 适合读取和修改常见对象，但复杂 OOXML、备注和嵌�
 
 ## 引用来源
 
-本规范使用 [SC-01](source-catalog.md#sc-01)、[SC-06](source-catalog.md#sc-06)、[SC-07](source-catalog.md#sc-07)、[SC-10](source-catalog.md#sc-10)、[SC-25](source-catalog.md#sc-25)、[SC-28](source-catalog.md#sc-28)–[SC-40](source-catalog.md#sc-40)。完整元数据、链接和证据等级见 [source-catalog.md](source-catalog.md)。
+本规范使用 [SC-01](source-catalog.md#sc-01)、[SC-06](source-catalog.md#sc-06)、[SC-07](source-catalog.md#sc-07)、[SC-10](source-catalog.md#sc-10)、[SC-25](source-catalog.md#sc-25)、[SC-28](source-catalog.md#sc-28)–[SC-40](source-catalog.md#sc-40)、[SC-41](source-catalog.md#sc-41)、[SC-46](source-catalog.md#sc-46) 与 [SC-47](source-catalog.md#sc-47)。完整元数据、链接、证据角色和 `evidence_type` 见 [source-catalog.md](source-catalog.md)。
