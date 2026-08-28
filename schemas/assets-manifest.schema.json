@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xsmilebook.github.io/minimal-academic-slides/schemas/assets-manifest.schema.json",
+  "title": "Assets Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "job_id", "sources", "assets"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "job_id": {"type": "string"},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}}
+  },
+  "$defs": {
+    "bbox": {
+      "type": "array",
+      "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}, {"type": "number"}],
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page", "width_pt", "height_pt", "text", "text_blocks"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "width_pt": {"type": "number"},
+        "height_pt": {"type": "number"},
+        "text": {"type": "string"},
+        "text_blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["bbox", "text"],
+            "properties": {"bbox": {"$ref": "#/$defs/bbox"}, "text": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "path", "sha256", "media_type", "status", "pages"],
+      "properties": {
+        "source_id": {"type": "string"},
+        "path": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "media_type": {"type": "string"},
+        "status": {"enum": ["ok", "needs-ocr", "encrypted", "unreadable"]},
+        "title": {"type": ["string", "null"]},
+        "doi": {"type": ["string", "null"]},
+        "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}},
+        "generation": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["tool", "prompt", "reviewed", "represents_observed_data"],
+          "properties": {
+            "tool": {"type": "string", "minLength": 1},
+            "prompt": {"type": "string", "minLength": 1},
+            "model": {"type": ["string", "null"]},
+            "reviewed": {"const": true},
+            "represents_observed_data": {"const": false}
+          }
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "source_id", "path", "sha256", "kind", "source_locator", "operations", "scientific_integrity"],
+      "properties": {
+        "asset_id": {"type": "string"},
+        "source_id": {"type": "string"},
+        "path": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "kind": {"enum": ["page-render", "embedded-image", "paper-figure-crop", "generated-figure"]},
+        "width_px": {"type": ["integer", "null"]},
+        "height_px": {"type": ["integer", "null"]},
+        "source_locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"page": {"type": ["integer", "null"], "minimum": 1}, "bbox": {"anyOf": [{"$ref": "#/$defs/bbox"}, {"type": "null"}]}, "figure": {"type": ["string", "null"]}}
+        },
+        "operations": {"type": "array", "items": {"type": "string"}},
+        "license": {"type": ["string", "null"]},
+        "scientific_integrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["axes_kept", "legend_kept", "scale_bar_kept", "reviewed", "generated_content_disclosed", "represents_observed_data"],
+          "properties": {
+            "axes_kept": {"type": ["boolean", "null"]},
+            "legend_kept": {"type": ["boolean", "null"]},
+            "scale_bar_kept": {"type": ["boolean", "null"]},
+            "reviewed": {"type": "boolean"},
+            "generated_content_disclosed": {"type": ["boolean", "null"]},
+            "represents_observed_data": {"type": ["boolean", "null"]}
+          }
+        }
+      }
+    }
+  }
+}

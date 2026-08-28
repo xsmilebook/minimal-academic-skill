@@ -1,0 +1,7 @@
+interface:
+  display_name: "Minimal Academic Slides"
+  short_description: "Chinese or English evidence-grounded paper decks"
+  brand_color: "#1769AA"
+  default_prompt: "Use $minimal-academic-slides to turn this paper PDF into a concise Journal Club deck, and ask me to choose Chinese or English."
+policy:
+  allow_implicit_invocation: true

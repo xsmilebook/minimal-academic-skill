@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xsmilebook.github.io/minimal-academic-slides/schemas/citations.schema.json",
+  "title": "Citations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "job_id", "citations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "job_id": {"type": "string"},
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["citation_id", "source_id", "short_text", "full_text", "status"],
+        "properties": {
+          "citation_id": {"type": "string"},
+          "source_id": {"type": "string"},
+          "short_text": {"type": "string"},
+          "full_text": {"type": "string"},
+          "doi": {"type": ["string", "null"]},
+          "url": {"type": ["string", "null"]},
+          "status": {"enum": ["verified", "unverified", "user-provided"]}
+        }
+      }
+    }
+  }
+}

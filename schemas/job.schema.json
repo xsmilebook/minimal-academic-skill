@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xsmilebook.github.io/minimal-academic-slides/schemas/job.schema.json",
+  "title": "Minimal Academic Slides Job",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "job_id", "scenario", "language", "duration_min", "audience", "inputs"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "job_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"},
+    "scenario": {"const": "paper-presentation"},
+    "language": {"enum": ["zh-CN", "en-US"]},
+    "duration_min": {"type": "integer", "minimum": 5, "maximum": 60},
+    "audience": {"type": "string", "minLength": 1},
+    "primary_message": {"type": ["string", "null"]},
+    "desired_response": {"type": "string"},
+    "theme": {"type": "string"},
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "role": {"enum": ["primary-source", "author-notes", "generated-figure"]},
+          "generation": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["tool", "prompt", "reviewed", "represents_observed_data"],
+            "properties": {
+              "tool": {"type": "string", "minLength": 1},
+              "prompt": {"type": "string", "minLength": 1},
+              "model": {"type": ["string", "null"]},
+              "reviewed": {"const": true},
+              "represents_observed_data": {"const": false}
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"role": {"const": "generated-figure"}}},
+            "then": {
+              "required": ["generation"],
+              "properties": {"generation": {"type": "object"}}
+            },
+            "else": {"properties": {"generation": {"type": "null"}}}
+          }
+        ]
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preserve_original_figure_colors": {"type": "boolean"},
+        "max_main_slides": {"type": "integer", "minimum": 4, "maximum": 60}
+      }
+    }
+  }
+}

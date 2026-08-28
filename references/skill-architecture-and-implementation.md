@@ -23,17 +23,17 @@
 ### 必须支持
 
 - 七类路由：Paper Presentation、Research Update、Thesis Defense、Proposal Presentation、Conference Talk、Literature Synthesis、Redesign Existing Slides。
-- 输入：PDF、PPTX、DOCX/Markdown/纯文本 notes、PNG/JPEG/SVG、CSV/XLSX；允许组合输入。
+- Paper MVP 输入：单篇 PDF、可选 Markdown/纯文本 notes，以及带完整生成记录的 PNG/JPEG 概念图。
 - 输出：可编辑 `.pptx`、逐页 speaker notes、`deck-plan.json`、`citations.json`、渲染 PDF/PNG、QA 报告。
-- 默认中文汇报，保留原始英文术语；可切换英文或双语。
-- 所有科学主张、图像和改绘都能追溯到输入来源。
+- 创建 job 时明确选择 `zh-CN` 或 `en-US`；所选语言控制可见文字、notes 和字体。
+- 所有科学主张和图像都能追溯到论文裁切或已披露的生成式 figure。
 
 ### 明确不做
 
 - 不从缺失数据推造结果，不为“好看”改变坐标或结论。
-- 不把所有复杂图自动矢量化；无原始数据时优先高质量裁切。
+- 不重新绘制、矢量化或改造论文 figure；只做提取、裁切与拆分。
 - 不承诺任意 PPTX 像素级 round-trip；SmartArt、OLE、宏、嵌入视频和第三方字体需降级或人工确认。
-- 不把 AI 生成的机制图当作实验数据。
+- 不把 AI 生成的概念图当作实验数据，也不使用库存图片、图标、网页图片、装饰图形或其他外部视觉元素。
 
 ## Skill 目录与渐进披露
 
@@ -50,7 +50,6 @@ minimal-academic-slides/
 │  └─ source-catalog.md
 ├─ assets/
 │  ├─ themes/minimal-science.yaml
-│  ├─ icons/                        # 仅许可明确的 SVG
 │  └─ examples/                     # 小型离线输入；不存受限论文全文
 ├─ scripts/
 │  ├─ ingest/                       # PDF/PPTX/DOCX/图表解析
@@ -92,6 +91,14 @@ inputs:
     role: primary-source
   - path: inputs/notes.md
     role: author-notes
+  - path: inputs/generated-concept.png
+    role: generated-figure
+    generation:
+      tool: imagegen
+      model: null
+      prompt: "Conceptual mechanism; no observed data"
+      reviewed: true
+      represents_observed_data: false
 constraints:
   preserve_original_figure_colors: true
   max_main_slides: 20
@@ -105,7 +112,7 @@ constraints:
 
 - `SourceRecord`：文件哈希、页码/幻灯片号、DOI/URL、许可、提取方式。
 - `Claim`：文本、证据来源、置信度、是否为作者/用户/skill 推断。
-- `FigureAsset`：原始边界、裁切边界、分辨率、panel、caption、颜色语义。
+- `FigureAsset`：只允许带 `figure_ref` 的论文来源 `paper-figure-crop`，或带 generation record 的 `generated-figure` 进入 slide panel。
 - `SlidePlan`：主要交流目标、标题模式、可选 assertion、dominant evidence structure、视觉计划、notes、目标秒数、引用。
 - `DeckPlan`：场景、受众、总主张、叙事段落、主题和版本。
 
@@ -134,9 +141,8 @@ dist/<job-id>/
 
 ### 1. Ingest
 
-- PDF：提取页面文本、标题层级、图注候选、嵌入图像和页面 PNG；扫描件可选 OCR。
-- PPTX：提取 slide 尺寸、对象树、文本、图片、备注、主题、隐藏页和对象顺序。
-- 表格：保留原始数值、单位、列类型和工作表定位。
+- PDF：提取页面文本、图注候选、嵌入图像和页面 PNG；页面 PNG 只能作为裁切源，不能直接进入 slide。
+- Generated figure：验证 raster 文件、生成工具、prompt、人工复核和 `represents_observed_data: false`。
 - Notes：区分用户主张、待办、口头素材和不可公开信息。
 
 每条内容都保留 provenance pointer，例如 `paper.pdf#page=7&bbox=...`，解析失败不得静默跳过。
@@ -161,11 +167,11 @@ dist/<job-id>/
 
 ### 5. Asset preparation
 
-选择、裁切、转码、去外部空白和生成预览；禁止使用生成式修复重建科学数据。Figure planner 先声明 audience task（定位、比较、排序、估计、看分布或追踪路径），再决定 panel 组合、共同尺度、direct labeling、uncertainty 和 annotation。简单机制图可用 SVG 重新绘制，但要保存来源映射。每个资产写入 SHA-256、许可和处理链。Graphical perception 与视觉数据沟通的判断依据见 [SC-46](source-catalog.md#sc-46) 和 [SC-47](source-catalog.md#sc-47)。
+选择、裁切、转码、去外部空白和生成预览；禁止使用生成式修复重建科学数据。Figure planner 先声明 audience task（定位、比较、排序、估计、看分布或追踪路径），再决定 panel 组合与拆页。不得添加箭头、框、遮罩、图标或 SVG，也不得从数值重新绘图。每个资产写入 SHA-256、来源类型和处理链。Graphical perception 与视觉数据沟通的判断依据见 [SC-46](source-catalog.md#sc-46) 和 [SC-47](source-catalog.md#sc-47)。
 
 ### 6. PPTX composition
 
-项目决定：**Node + PptxGenJS 负责最终写入**，因为其 API 适合可编辑形状、文本、图片、图表和 speaker notes；官方文档支持 `slide.addNotes()`。[SC-31](source-catalog.md#sc-31) **Python 负责解析和科学素材处理**：PyMuPDF 处理 PDF，python-pptx 读取/审计现有 PPTX。[SC-32](source-catalog.md#sc-32) 两侧只通过 JSON/文件清单通信。
+项目决定：**Node + PptxGenJS 只写入文字、允许的 figure 图片和 speaker notes**；不得调用形状、图表、图标或绘图 API。官方文档支持 `slide.addNotes()`。[SC-31](source-catalog.md#sc-31) **Python 负责 PDF 解析、裁切与确定性 QA**。两侧只通过 JSON/文件清单通信。
 
 ### 7. Render and inspect
 
@@ -189,17 +195,16 @@ type SlideContext = {
 
 addTitle(ctx, { text, mode: "assertion" | "question" | "descriptive", kicker? });
 addFigurePanel(ctx, { assetId, crop, label?, altText });
-addComparisonGroup(ctx, { panels, sharedScale, directLabels });
-addUncertaintyEncoding(ctx, { kind, definition, sampleSize });
+addComparisonGroup(ctx, { panels, sharedScale });
 addTakeaway(ctx, { text, confidence? });
 addCitationFooter(ctx, { citationIds });
-addStatusTag(ctx, { state: "preliminary" | "replicated" | "blocked" });
 addSpeakerNotes(ctx, notes);
 ```
 
 ### 最小组件集
 
-- Cover、section divider、三类 title、figure panel、comparison group、process/model、timeline、evidence matrix、compact table、uncertainty encoding、quote/data callout、takeaway、citation footer、progress marker、backup marker。
+- Cover、三类 title、text-only、figure panel、comparison group、figure-text、takeaway、citation footer。
+- 可见元素白名单只有 text 与 image；image 来源白名单只有 `paper-figure-crop` 与 `generated-figure`。
 - 每个组件声明：所需数据、最小/最大尺寸、文本容量、无障碍字段、溢出策略。
 - 布局函数只能通过网格和 token 定位；若内容超限，返回错误并建议拆页，不自动缩到阈值以下。
 
@@ -244,7 +249,7 @@ old slide 12 / object 7
      └─ new slides R-14, R-15
 ```
 
-python-pptx 适合读取和修改常见对象，但复杂 OOXML、备注和嵌入对象存在能力边界，因此项目不承诺完全 round-trip。[SC-32](source-catalog.md#sc-32) 推荐默认“重建到新 PPTX”，保留原文件，并把所有删除、移动、拆分和重绘写入 `redesign-log.md`。
+python-pptx 适合读取和修改常见对象，但复杂 OOXML、备注和嵌入对象存在能力边界，因此项目不承诺完全 round-trip。[SC-32](source-catalog.md#sc-32) 推荐默认“重建到新 PPTX”，保留原文件，并把所有删除、移动、拆分和裁切写入 `redesign-log.md`；不允许重绘视觉内容。
 
 ## 质量保证
 
@@ -254,7 +259,7 @@ python-pptx 适合读取和修改常见对象，但复杂 OOXML、备注和嵌�
 
 `qa-accessibility`：对比度、阅读顺序、alt text、仅颜色编码、语言标记。阈值使用 WCAG 4.5:1/3:1 和 Microsoft PowerPoint 无障碍要求。[SC-06](source-catalog.md#sc-06) [SC-07](source-catalog.md#sc-07)
 
-`qa-science`：缺单位/图例/样本量/误差定义、裁掉比例尺、比较 panel 尺度不一致且未标、数据颜色被主题覆盖、声明与来源不一致、推断未标记、引用缺失。
+`qa-science`：缺单位/图例/样本量/误差定义、裁掉比例尺、比较 panel 尺度不一致且未标、声明与来源不一致、推断未标记、引用缺失、未经裁切的整页截图、未披露生成图或任何其他视觉来源。
 
 `qa-timing`：备注秒数求和、段落比例、关键结果出现时间、超时风险。
 
@@ -267,7 +272,7 @@ python-pptx 适合读取和修改常见对象，但复杂 OOXML、备注和嵌�
 
 ### 失败策略
 
-自动修复只允许无语义风险的几何调整。涉及删字、换图、改结论、图表重绘或来源不确定时，输出 `needs-review`，并保留可用的中间产物。QA 未通过时不得把 deck 标为 final。
+自动修复只允许无语义风险的文字和图像几何调整。涉及删字、换图、改结论、来源不确定或违反视觉来源白名单时，输出 `needs-review`，并保留可用的中间产物。QA 未通过时不得把 deck 标为 final。
 
 ## 评测体系
 

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xsmilebook.github.io/minimal-academic-slides/schemas/deck-plan.schema.json",
+  "title": "Deck Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "job_id", "scenario", "language", "audience", "primary_message", "claims", "slides"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "job_id": {"type": "string"},
+    "scenario": {"const": "paper-presentation"},
+    "language": {"enum": ["zh-CN", "en-US"]},
+    "audience": {"type": "string"},
+    "primary_message": {"type": "string", "minLength": 1},
+    "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "slides": {"type": "array", "minItems": 4, "items": {"$ref": "#/$defs/slide"}}
+  },
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "text", "origin", "status", "evidence_source_ids"],
+      "properties": {
+        "claim_id": {"type": "string"},
+        "text": {"type": "string"},
+        "origin": {"enum": ["source-explicit", "source-supported", "user-provided", "skill-inference", "unsupported"]},
+        "status": {"enum": ["supported", "needs-review", "excluded"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidence_source_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "crop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["figure_ref", "x", "y", "w", "h", "integrity_reviewed"],
+      "properties": {
+        "figure_ref": {"type": "string", "minLength": 1},
+        "x": {"type": "number", "minimum": 0, "maximum": 1},
+        "y": {"type": "number", "minimum": 0, "maximum": 1},
+        "w": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "h": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "integrity_reviewed": {"const": true},
+        "preserves": {"type": "array", "items": {"enum": ["axes", "legend", "scale-bar", "uncertainty", "panel-label"]}}
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "alt_text"],
+      "properties": {
+        "asset_id": {"type": "string"},
+        "alt_text": {"type": "string", "minLength": 1},
+        "label": {"type": ["string", "null"]},
+        "caption": {"type": ["string", "null"]},
+        "crop": {"anyOf": [{"$ref": "#/$defs/crop"}, {"type": "null"}]}
+      }
+    },
+    "slide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slide_id", "layout", "communicative_goal", "title_mode", "title", "body", "panels", "notes", "target_seconds", "citation_ids", "status"],
+      "properties": {
+        "slide_id": {"type": "string"},
+        "layout": {"enum": ["cover", "single-figure", "comparison", "figure-text", "text-only"]},
+        "communicative_goal": {"type": "string", "minLength": 1},
+        "title_mode": {"enum": ["assertion", "question", "descriptive"]},
+        "title": {"type": "string", "minLength": 1},
+        "assertion": {"type": ["string", "null"]},
+        "body": {"type": "array", "items": {"type": "string"}, "maxItems": 6},
+        "panels": {"type": "array", "items": {"$ref": "#/$defs/panel"}, "maxItems": 2},
+        "science": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "comparison_task": {"enum": ["locate", "compare", "rank", "estimate", "distribution", "trace", null]},
+            "shared_scale": {"type": ["boolean", "null"]},
+            "sample_size": {"type": ["string", "null"]},
+            "uncertainty_definition": {"type": ["string", "null"]},
+            "units": {"type": ["string", "null"]}
+          }
+        },
+        "takeaway": {"type": ["string", "null"]},
+        "notes": {"type": "array", "items": {"type": "string"}},
+        "target_seconds": {"type": "integer", "minimum": 10, "maximum": 600},
+        "citation_ids": {"type": "array", "items": {"type": "string"}},
+        "status": {"enum": ["ready", "needs-review", "backup"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"layout": {"const": "single-figure"}}}, "then": {"properties": {"panels": {"minItems": 1, "maxItems": 1}}}},
+        {"if": {"properties": {"layout": {"const": "comparison"}}}, "then": {"properties": {"panels": {"minItems": 2, "maxItems": 2}}}},
+        {"if": {"properties": {"layout": {"enum": ["cover", "text-only"]}}}, "then": {"properties": {"panels": {"maxItems": 0}}}},
+        {"if": {"properties": {"layout": {"const": "figure-text"}}}, "then": {"properties": {"panels": {"maxItems": 1}}}}
+      ]
+    }
+  }
+}

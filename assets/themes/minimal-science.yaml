@@ -1,0 +1,28 @@
+schema_version: "1.0"
+slide:
+  layout: LAYOUT_WIDE
+  width_in: 13.333
+  height_in: 7.5
+  margin_x_in: 0.72
+  margin_top_in: 0.52
+  margin_bottom_in: 0.42
+colors:
+  background: "FFFFFF"
+  text: "202124"
+  muted: "6B7280"
+  accent: "1769AA"
+  divider: "D9DEE5"
+  warning: "B45309"
+fonts:
+  latin: "Arial"
+  cjk: "Microsoft YaHei"
+  title_pt: 34
+  deck_title_pt: 50
+  body_pt: 24
+  body_min_pt: 20
+  citation_pt: 11
+  figure_label_pt: 16
+spacing:
+  title_gap_in: 0.22
+  footer_height_in: 0.32
+  gutter_in: 0.32

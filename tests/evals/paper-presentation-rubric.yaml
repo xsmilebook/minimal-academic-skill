@@ -1,0 +1,34 @@
+schema_version: "1.0"
+scenario: "paper-presentation"
+minimum_mean_score: 4.0
+minimum_scientific_integrity_score: 4
+score_scale:
+  minimum: 1
+  maximum: 5
+metrics:
+  - audience_fit
+  - story_coherence
+  - evidence_selection
+  - scientific_integrity
+  - visual_hierarchy
+  - graphical_comparison
+  - uncertainty_communication
+  - readability
+  - citation_completeness
+  - timing
+  - actionable_ending
+hard_failures:
+  - fabricated_data
+  - source_mismatch
+  - cropped_axis_or_scale_bar
+  - hidden_uncertainty
+  - slide_overflow
+  - unreadable_pptx
+evaluation_set:
+  required_papers: 3
+  requirements:
+    - public_or_open_access
+    - distinct_disciplines
+    - one_complex_multi_panel_figure
+    - one_missing_or_incomplete_metadata_case
+  storage_policy: "Do not commit copyrighted paper PDFs or generated evaluation decks."

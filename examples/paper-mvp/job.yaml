@@ -1,0 +1,15 @@
+schema_version: "1.0"
+job_id: "synthetic-paper"
+scenario: "paper-presentation"
+language: "zh-CN"
+duration_min: 12
+audience: "跨方向实验室成员"
+primary_message: "示例研究展示了干预组的响应提升，但结论仍受样本量限制。"
+desired_response: "理解关键证据并讨论局限"
+theme: "assets/themes/minimal-science.yaml"
+inputs:
+  - path: "tests/fixtures/synthetic-paper.pdf"
+    role: "primary-source"
+constraints:
+  preserve_original_figure_colors: true
+  max_main_slides: 10

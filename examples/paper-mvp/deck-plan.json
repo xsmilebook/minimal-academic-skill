@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "job_id": "synthetic-paper",
+  "scenario": "paper-presentation",
+  "language": "zh-CN",
+  "audience": "跨方向实验室成员",
+  "primary_message": "示例干预提高了合成响应，但小样本限制了结论强度。",
+  "claims": [
+    {
+      "claim_id": "claim-001",
+      "text": "干预组的合成响应高于对照组。",
+      "origin": "source-explicit",
+      "status": "supported",
+      "confidence": 1.0,
+      "evidence_source_ids": ["source-001"]
+    },
+    {
+      "claim_id": "claim-002",
+      "text": "每组仅包含 10 个合成样本。",
+      "origin": "source-explicit",
+      "status": "supported",
+      "confidence": 1.0,
+      "evidence_source_ids": ["source-001"]
+    }
+  ],
+  "slides": [
+    {
+      "slide_id": "slide-001",
+      "layout": "cover",
+      "communicative_goal": "建立论文主题和讨论范围",
+      "title_mode": "descriptive",
+      "title": "合成干预响应研究",
+      "assertion": null,
+      "body": ["Journal Club 示例 · 所有数据均为测试数据"],
+      "panels": [],
+      "takeaway": null,
+      "notes": ["说明这是用于验证生成工具链的合成论文。"],
+      "target_seconds": 35,
+      "citation_ids": [],
+      "status": "ready"
+    },
+    {
+      "slide_id": "slide-002",
+      "layout": "text-only",
+      "communicative_goal": "解释实验如何产生可比较的两组数据",
+      "title_mode": "descriptive",
+      "title": "研究通过四个步骤比较两组响应",
+      "assertion": null,
+      "body": ["招募", "随机分组", "第 7 天测量", "比较响应"],
+      "panels": [],
+      "takeaway": "主要终点是第 7 天标准化响应。",
+      "notes": ["强调每组 n = 10，数据仅用于测试。"],
+      "target_seconds": 105,
+      "citation_ids": ["citation-001"],
+      "status": "ready"
+    },
+    {
+      "slide_id": "slide-003",
+      "layout": "comparison",
+      "communicative_goal": "比较两种证据视图是否支持相同方向",
+      "title_mode": "assertion",
+      "title": "两种视图都显示干预组响应更高",
+      "assertion": "干预组的合成响应高于对照组。",
+      "body": [],
+      "panels": [
+        {
+          "asset_id": "source-001-page-003",
+          "alt_text": "图 1A：两组均值与标准差的合成柱状图",
+          "label": "A · 组均值",
+          "caption": "均值 ± SD",
+          "crop": {"figure_ref": "Fig. 1A", "x": 0.07, "y": 0.10, "w": 0.41, "h": 0.44, "integrity_reviewed": true, "preserves": ["axes", "uncertainty", "panel-label"]}
+        },
+        {
+          "asset_id": "source-001-page-003",
+          "alt_text": "图 1B：第二种合成响应视图",
+          "label": "B · 个体视图",
+          "caption": "合成示例",
+          "crop": {"figure_ref": "Fig. 1B", "x": 0.51, "y": 0.10, "w": 0.43, "h": 0.44, "integrity_reviewed": true, "preserves": ["axes", "uncertainty", "panel-label"]}
+        }
+      ],
+      "science": {
+        "comparison_task": "compare",
+        "shared_scale": true,
+        "sample_size": "n = 10 per group",
+        "uncertainty_definition": "mean ± SD",
+        "units": "normalized response (unitless)"
+      },
+      "takeaway": "方向一致不等于结论稳健；仍需结合样本量判断。",
+      "notes": ["先讲坐标与误差定义，再比较方向，最后说明限制。"],
+      "target_seconds": 190,
+      "citation_ids": ["citation-001"],
+      "status": "ready"
+    },
+    {
+      "slide_id": "slide-004",
+      "layout": "text-only",
+      "communicative_goal": "限定结果能够支持的结论范围",
+      "title_mode": "assertion",
+      "title": "小样本使效应强度仍不确定",
+      "assertion": "每组仅有 10 个合成样本。",
+      "body": ["每组 n = 10", "仅有一个合成终点", "不能外推至真实研究场景"],
+      "panels": [],
+      "takeaway": "该结果适合验证工具链，不构成真实科学结论。",
+      "notes": ["区分观察到的差异与可推广的结论。"],
+      "target_seconds": 150,
+      "citation_ids": ["citation-001"],
+      "status": "ready"
+    },
+    {
+      "slide_id": "slide-005",
+      "layout": "text-only",
+      "communicative_goal": "形成可讨论的综合判断",
+      "title_mode": "question",
+      "title": "我们应如何判断这项证据？",
+      "assertion": null,
+      "body": ["确认方向", "核对不确定性", "审视样本量", "限定外推"],
+      "panels": [],
+      "takeaway": "最合理的结论是：存在方向性信号，但证据强度有限。",
+      "notes": ["邀请听众讨论还需要哪些数据。"],
+      "target_seconds": 120,
+      "citation_ids": ["citation-001"],
+      "status": "ready"
+    }
+  ]
+}

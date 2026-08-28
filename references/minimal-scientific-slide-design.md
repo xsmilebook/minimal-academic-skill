@@ -101,10 +101,10 @@ sizes_pt:
 
 ### Body slide 的四种主布局
 
-1. **Full visual**：标题 + 近全幅图；用于单一关键结果或示意图。
-2. **Visual + interpretation**：65/35 或 70/30；大图配 1–3 条结论/限制。
-3. **Comparison**：左右等宽或 60/40；必须有共同比较轴和明确结论。
-4. **Process/model**：中心流程或机制图；每一步只保留必要标签。
+1. **Single figure**：标题 + 近全幅论文 figure 裁切或已披露生成图。
+2. **Figure + text**：65/35 或 70/30；允许的 figure 配 1–3 条结论或限制。
+3. **Comparison**：左右等宽或 60/40；只比较论文 figure 裁切或已披露生成图。
+4. **Text only**：标题 + 简短正文；当没有允许的 figure 时使用，不用图形补空白。
 
 版式的选择由信息关系决定，不能为“版面多样”随机轮换。标题、图例、引用和页码保持稳定位置；主视觉可以变化。
 
@@ -154,9 +154,8 @@ Bullet 是并列信息的辅助表示，不是 scientific argument 的默认结�
 1. 写出该页的主要问题、主张或比较任务。
 2. 标出直接服务该任务的 panel、轴、图例、对照和统计信息。
 3. 裁切时保留解释所需上下文；记录原图号、panel 字母、页码和 bbox。
-4. 原图标签过小时优先放大或补标；补标是 presentation overlay，不覆盖数据。
-5. 用最少的框、箭头或半透明遮罩建立 reading path，并保持原图可辨认。
-6. 当一页需要先学编码、再比较多个条件、再解释机制时，拆成连续 build slides；保持相同裁切和尺度，避免听众重新定位。
+4. 原图标签过小时继续裁切或拆页放大；解释文字放在图外或 speaker notes，不在图上叠加标记。
+5. 当一页需要先学编码、再比较多个条件、再解释机制时，拆成连续 build slides；保持相同裁切和尺度，避免听众重新定位。
 
 允许多个 panel 同页的条件是：它们共同回答一个比较/机制问题，且能共享标题、尺度或图例。拆分多 panel 并逐步解释来自科研 slide 指南；Stanford 模板也建议抽取复杂图的必要部分。[SC-01](source-catalog.md#sc-01) [SC-10](source-catalog.md#sc-10)
 
@@ -165,22 +164,23 @@ Bullet 是并列信息的辅助表示，不是 scientific argument 的默认结�
 - 需要精确比较时，优先把数值编码到共同基线上的 position 或 length；慎用 angle、area、volume 和 3D。Cleveland 与 McGill 的实验为这种任务排序提供基础，但具体图型仍取决于数据和听众任务。[SC-46](source-catalog.md#sc-46)
 - 比较多个 panel 时使用共同尺度、共同方向和一致排序；若科学原因要求不同尺度，必须就地标记，不能让相似外观暗示相同幅度。
 - 类别较多时使用 direct labeling 或把标签靠近数据；避免听众在图例和数据之间反复切换。[SC-52](source-catalog.md#sc-52)
-- 一张表只在需要查精确值时保留；若任务是比较模式、趋势或差异，优先转换为位置/长度编码清晰的图。
-- 选择图型前写出 audience task：`locate`、`compare`、`rank`、`estimate`、`see distribution`、`trace path`。同一数据不应只按源论文图型机械复制。
+- 一张表只在需要查精确值时保留；本项目不把表格另行绘制成图，优先裁切论文已经给出的可视化。
+- 选择 panel 前写出 audience task：`locate`、`compare`、`rank`、`estimate`、`see distribution`、`trace path`。任务只决定裁切与拆页，不授权改变原论文的图型。
 
 ### 不确定性与完整性
 
-裁切或重绘后必须保留或重建：坐标与单位、组别、样本量/重复、误差定义、置信区间或分布、显著性说明、比例尺、方向和关键图例。不确定性是结果的一部分，不能因极简化隐藏。[SC-47](source-catalog.md#sc-47) [SC-51](source-catalog.md#sc-51)
+裁切后必须保留：坐标与单位、组别、样本量/重复、误差定义、置信区间或分布、显著性说明、比例尺、方向和关键图例。不确定性是结果的一部分，不能因极简化隐藏。[SC-47](source-catalog.md#sc-47) [SC-51](source-catalog.md#sc-51)
 
 如果误差条含义不明、统计单位与展示单位不一致或 panel 不能独立解释，标记 `NEEDS_SOURCE_REVIEW`。若来源像素不足，使用 `LOW_RES_SOURCE`；不能用生成式图像“补清晰”科学数据。
 
-### 重绘条件
+### 图像来源边界
 
-- **可以重绘**：拥有原始数值或可核验表格；能复现尺度、组别、误差和统计定义；重绘能明显改善投影可读性。
-- **只裁切/补标**：只有位图、复杂显微图/解剖图、空间图谱、经过特定归一化的热图或无法完整复现的复合图。
-- **必须停止确认**：数据只能估读、颜色语义不明、坐标被截断、原图许可不清或重绘可能改变科学解释。
+- **论文 figure**：只能从论文 PDF 提取后裁切或拆分；不得根据原始数值、表格或位图重新绘制。
+- **生成式 figure**：只允许解释概念或作者模型，不得表示实验观测数据；必须记录生成工具、prompt、model（已知时）与人工复核，并在引用和 notes 中披露。
+- **禁止来源**：论文整页截图、库存图片、网页图片、图标、装饰图形、外部素材以及用 PowerPoint 形状或 SVG 另行拼出的图表、机制图和流程图。
+- **必须停止确认**：颜色语义不明、坐标被截断、裁切可能改变科学解释，或生成图可能被误认为实验结果。
 
-所有重绘在 citation 中写 `redrawn from`，裁切写 `cropped from`，并在 `assets-manifest.json` 保留数据或 bbox 来源。
+裁切在 citation 中写 `cropped from`，并在 `assets-manifest.json` 保留页码和 bbox；生成图保留完整 generation record。
 
 ### 常见复杂图
 
@@ -192,25 +192,23 @@ Bullet 是并列信息的辅助表示，不是 scientific argument 的默认结�
 
 ### 示意图
 
-机制图只表达作者或汇报者明确提出的模型。推断箭头与已验证箭头使用不同线型，并在图例说明；不依赖颜色作为唯一差别。[SC-05](source-catalog.md#sc-05) skill 新绘制的示意图需在备注中标为 `redrawn schematic`，并列出依据页。故事结构只能帮助组织证据，不能为获得更顺滑的叙事删除反例或不确定性。[SC-50](source-catalog.md#sc-50)
+机制图只能使用论文中已存在的 figure 裁切，或使用明确披露的生成式概念图。不得用 PowerPoint 形状、SVG、箭头或其他元素另行绘制。生成图需在 notes 中说明依据页，并明确不代表观测数据。故事结构只能帮助组织证据，不能为获得更顺滑的叙事删除反例或不确定性。[SC-50](source-catalog.md#sc-50)
 
 ## 图表、表格与公式
 
 ### 图表
 
-- 只在掌握原始数值或可核验表格时重绘；从位图估读必须标记为近似。
-- 去除 3D、阴影、渐变、厚边框和无意义网格线。
-- 坐标范围、零点、对数尺度与截断必须忠实；不可通过视觉比例夸大效应。
-- 一页比较多个图时统一尺度；若不能统一，显式标记。
-- 用直接标签替代远距离图例；误差和样本量不可因极简化消失。
+- 不另行绘制或改造论文图表；只选择、裁切和拆分论文中的 figure。
+- 坐标范围、零点、对数尺度、误差和样本量必须保留；不可通过裁切夸大效应。
+- 一页比较多个 panel 时确认原图尺度是否一致；不一致时用图外文字明确说明。
 
 ### 表格
 
-能用一句主张 + 两三个比较数字说清时，不放完整表。必须展示表时，保留 3–7 行关键记录、对齐小数、淡化非关键单元格并高亮一个读取路径。会议指南普遍建议在口头报告中优先图形而非密集表格。[SC-02](source-catalog.md#sc-02) [SC-20](source-catalog.md#sc-20)
+能用一句主张 + 两三个比较数字说清时，不放完整表。必须展示表时，只能裁切论文中已有的表格 figure；不得重新排版、绘制或高亮单元格。会议指南普遍建议在口头报告中优先图形而非密集表格。[SC-02](source-catalog.md#sc-02) [SC-20](source-catalog.md#sc-20)
 
 ### 公式
 
-每页推进一个 equation family 或一个 mathematical reasoning step，而不是硬性限制公式数量。目标函数与其正则化形式、原式与一阶变换可以同页，只要听众只需完成一次明确推理。先说明变量和用途，再显示关系；长推导放 backup。公式应使用可编辑矢量/Office Math 或高分辨率 SVG，不能以模糊截图交付。
+每页推进一个 equation family 或一个 mathematical reasoning step，而不是硬性限制公式数量。目标函数与其正则化形式、原式与一阶变换可以同页，只要听众只需完成一次明确推理。先说明变量和用途，再显示关系；长推导放 backup。公式只使用可编辑文字，不导入 SVG 或另行绘制公式图像。
 
 ## 颜色与无障碍
 
@@ -220,7 +218,7 @@ Bullet 是并列信息的辅助表示，不是 scientific argument 的默认结�
 
 ### 单一强调色
 
-主题只定义一种主强调色；它用于 underline、导航、当前焦点、annotation 和 skill 新增的状态标记。数据编码颜色用于 group、condition、连续变量、statistical map、heatmap、anatomy 或 microscopy channel，不受单一主题色约束。Scientific semantics override theme consistency：不得替换原论文组别色、成像通道、正负效应或置信区间编码。两类颜色都必须考虑色盲，并辅以线型、形状、标签或纹理；颜色不能是唯一信息通道。[SC-05](source-catalog.md#sc-05) [SC-06](source-catalog.md#sc-06)
+主题只定义一种主强调色，并只用于文字（例如 takeaway）；不得新增 underline、导航、annotation 或状态图形。论文 figure 的数据编码颜色不受主题色约束，也不得替换。Scientific semantics override theme consistency：保留原论文组别色、成像通道、正负效应和置信区间编码。[SC-05](source-catalog.md#sc-05) [SC-06](source-catalog.md#sc-06)
 
 ### 阅读顺序与替代文本
 
@@ -235,7 +233,7 @@ PPTX 对象顺序应与视觉阅读顺序一致；每页标题唯一；信息性
 - 图像/网页：`Organization, title, year/date, short URL`
 - 用户未发表数据：`Author/Lab, unpublished data, date`，需用户确认授权。
 
-引用应在制作该页时立即加入，而不是最后统一补齐；格式需全 deck 一致。[SC-01](source-catalog.md#sc-01) 裁切 panel 时额外写 `Fig. 3b, cropped`；改绘写 `adapted/redrawn from`，不得让听众误以为是原图。
+引用应在制作该页时立即加入，而不是最后统一补齐；格式需全 deck 一致。[SC-01](source-catalog.md#sc-01) 裁切 panel 时额外写 `Fig. 3b, cropped`；生成图写明生成工具并在 notes 披露，不能让听众误以为是论文原图或实验数据。
 
 ## 动效、逐步揭示与讲者备注
 
@@ -263,12 +261,12 @@ PptxGenJS 原生支持 `slide.addNotes()`，因此可编辑 PPTX 与备注作为
 ### 自动检查
 
 - 画布为 16:9，所有对象在安全区内。
-- 不存在文字/形状越界、负坐标、重叠遮挡或空占位符。
+- 不存在文字/图像越界、负坐标、重叠遮挡或空占位符；渲染报告中不得出现图形、图标、箭头、图表或其他视觉元素。
 - 标题唯一且不超过两行；正文 `<20 pt` 触发 warning；需现场阅读的 citation 目标不低于 12 pt。
 - 文本对比度达标；颜色不是唯一编码。
 - 图像有效分辨率达到目标显示尺寸；引用和 alt text 不缺失。
 - `evidence_refs` 中的每个资源存在；裁切边界不去掉轴、图例或比例尺。
-- 比较 panel 的尺度、方向和排序一致，或不同处已有就地标记；不确定性、`n` 和误差定义未被重绘丢失。
+- 比较 panel 的尺度、方向和排序一致，或不同处已用图外文字说明；不确定性、`n` 和误差定义未被裁切丢失。
 - 总备注时间不超过报告时长。
 
 ### 渲染检查

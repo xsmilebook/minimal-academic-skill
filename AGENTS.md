@@ -2,10 +2,11 @@
 
 ## Project Structure & Module Organization
 
-This repository is an early skill scaffold; implementation code, tests, and build configuration have not yet been added. Keep the root limited to project-wide files such as `SKILL.md`, `README.md`, license information, and tool configuration. Use this layout as the slide system develops:
+This repository contains a Codex skill plus a deterministic Python/TypeScript toolchain. Keep the root limited to project-wide files such as `SKILL.md`, manifests, and tool configuration.
 
-- `scripts/` for ingestion, planning, figure processing, PPTX generation, and QA tools.
-- `assets/` for themes, icons, diagrams, and other reusable media.
+- `scripts/python/minimal_academic_slides/` for the `mas` CLI, ingestion, asset preparation, rendering, and QA.
+- `scripts/pptx/` for TypeScript/PptxGenJS composition; `scripts/render/` for PowerPoint export.
+- `assets/` for theme tokens only; slide figures must come from a job's paper crops or disclosed generated figures.
 - `references/` for scenario methods, design rules, implementation specifications, and their source catalog.
 - `schemas/` for versioned job and deck-plan contracts.
 - `tests/` for unit, fixture, golden-render, and evaluation suites.
@@ -15,21 +16,22 @@ Do not commit generated presentations or build output; place them in `dist/` and
 
 ## Build, Test, and Development Commands
 
-No package manager or build tool is configured yet. Before introducing one, document its required version and add reproducible scripts rather than relying on global commands. At present, contributors should run:
+Use Python 3.12 with `uv` and Node 22 with npm:
 
-- `git status --short` — confirm only intended files are staged or modified.
-- `git diff --check` — detect trailing whitespace and malformed conflict markers.
-
-When a toolchain is added, expose standard commands such as `npm run dev`, `npm test`, and `npm run build` through the project manifest and update this guide and `README.md` in the same change.
+- `uv sync --extra dev` and `npm ci` — install locked dependencies.
+- `uv run pytest` / `npm test` — run Python and TypeScript tests.
+- `uv run ruff check .` / `npm run typecheck` — lint Python and type-check TypeScript.
+- `uv run mas ingest examples/paper-mvp/job.yaml` — extract the synthetic paper fixture.
+- `uv run mas build ...`, `render ...`, then `qa ...` — exercise the end-to-end pipeline.
 
 ## Coding Style & Naming Conventions
 
-Use UTF-8 text, two-space indentation for Markdown, YAML, JSON, CSS, and JavaScript/TypeScript, and ensure files end with a newline. Prefer `kebab-case` filenames (`title-slide.ts`, `citation-list.css`), `PascalCase` for components, and `camelCase` for functions and variables. Keep slide content separate from reusable layout and theme logic. Commit formatter and linter configuration alongside the first source files.
+Use UTF-8 and two-space indentation for Markdown, YAML, JSON, and TypeScript; Python follows Ruff formatting. Prefer `kebab-case` filenames, `PascalCase` types/components, and `camelCase` TypeScript identifiers. Keep scientific content in contracts, never in reusable renderer components.
 
 ## Testing Guidelines
 
-Every new feature should include an automated test once a test framework exists. Name tests after the unit under test, for example `tests/layouts/title-slide.test.ts`. For visual changes, render an example deck and inspect text overflow, image scaling, citations, and common aspect ratios. Include before-and-after screenshots in the pull request when appearance changes.
+Add pytest or Vitest coverage for every behavior change. Use `test_*.py` and `*.test.ts`. Visual changes require rebuilding the synthetic example, PowerPoint rendering, `mas qa`, and full-size inspection of every slide plus the contact sheet. Never accept an unreviewed crop or an overflow error.
 
 ## Commit & Pull Request Guidelines
 
-There is no existing commit history to establish a local convention. Use concise, imperative subjects, optionally with Conventional Commit prefixes, such as `feat: add citation layout` or `docs: explain theme tokens`. Pull requests should explain the motivation and scope, list verification performed, link related issues, and call out generated-file or dependency changes. Keep each pull request focused and avoid unrelated formatting churn.
+Use concise Conventional Commit subjects, such as `feat: add citation layout` or `docs: explain theme tokens`. Pull requests should explain motivation and scope, list verification performed, link related issues, and include rendered before/after images for visual changes. Do not commit `dist/`, unpublished papers, or generated presentations.
