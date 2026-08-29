@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "job_id": "lee-2026-pain-decoding",
+  "citations": [
+    {
+      "citation_id": "citation-paper",
+      "source_kind": "input",
+      "source_id": "source-001",
+      "short_text": "Lee et al., Nature Neuroscience, 2026",
+      "full_text": "Lee, J.-J., Jo, S., Cho, S. & Woo, C.-W. Personalized brain decoding of spontaneous pain in individuals with chronic pain. Nature Neuroscience (2026).",
+      "doi": "10.1038/s41593-026-02221-3",
+      "url": "https://doi.org/10.1038/s41593-026-02221-3",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-fig1",
+      "source_kind": "input",
+      "source_id": "source-001",
+      "short_text": "Lee et al., Nat Neurosci, 2026 · Fig. 1 (cropped)",
+      "full_text": "Lee et al. Nature Neuroscience (2026), Fig. 1, cropped from the paper PDF.",
+      "doi": "10.1038/s41593-026-02221-3",
+      "url": "https://doi.org/10.1038/s41593-026-02221-3",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-fig2",
+      "source_kind": "input",
+      "source_id": "source-001",
+      "short_text": "Lee et al., Nat Neurosci, 2026 · Fig. 2 (cropped)",
+      "full_text": "Lee et al. Nature Neuroscience (2026), Fig. 2, cropped from the paper PDF.",
+      "doi": "10.1038/s41593-026-02221-3",
+      "url": "https://doi.org/10.1038/s41593-026-02221-3",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-fig3",
+      "source_kind": "input",
+      "source_id": "source-001",
+      "short_text": "Lee et al., Nat Neurosci, 2026 · Fig. 3 (cropped)",
+      "full_text": "Lee et al. Nature Neuroscience (2026), Fig. 3, cropped from the paper PDF.",
+      "doi": "10.1038/s41593-026-02221-3",
+      "url": "https://doi.org/10.1038/s41593-026-02221-3",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-fig4",
+      "source_kind": "input",
+      "source_id": "source-001",
+      "short_text": "Lee et al., Nat Neurosci, 2026 · Fig. 4 (cropped)",
+      "full_text": "Lee et al. Nature Neuroscience (2026), Fig. 4, cropped from the paper PDF.",
+      "doi": "10.1038/s41593-026-02221-3",
+      "url": "https://doi.org/10.1038/s41593-026-02221-3",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-fig5",
+      "source_kind": "input",
+      "source_id": "source-001",
+      "short_text": "Lee et al., Nat Neurosci, 2026 · Fig. 5 (cropped)",
+      "full_text": "Lee et al. Nature Neuroscience (2026), Fig. 5, cropped from the paper PDF.",
+      "doi": "10.1038/s41593-026-02221-3",
+      "url": "https://doi.org/10.1038/s41593-026-02221-3",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-iasp",
+      "source_kind": "external-literature",
+      "source_id": null,
+      "short_text": "Raja et al., Pain, 2020",
+      "full_text": "Raja, S. N. et al. The revised International Association for the Study of Pain definition of pain: concepts, challenges, and compromises. Pain 161, 1976–1982 (2020).",
+      "doi": "10.1097/j.pain.0000000000001939",
+      "url": "https://doi.org/10.1097/j.pain.0000000000001939",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-baliki",
+      "source_kind": "external-literature",
+      "source_id": null,
+      "short_text": "Baliki et al., J Neurosci, 2006",
+      "full_text": "Baliki, M. N. et al. Chronic pain and the emotional brain: specific brain activity associated with spontaneous fluctuations of intensity of chronic back pain. Journal of Neuroscience 26, 12165–12173 (2006).",
+      "doi": "10.1523/JNEUROSCI.3576-06.2006",
+      "url": "https://doi.org/10.1523/JNEUROSCI.3576-06.2006",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-nps",
+      "source_kind": "external-literature",
+      "source_id": null,
+      "short_text": "Wager et al., NEJM, 2013",
+      "full_text": "Wager, T. D. et al. An fMRI-based neurologic signature of physical pain. New England Journal of Medicine 368, 1388–1397 (2013).",
+      "doi": "10.1056/NEJMoa1204471",
+      "url": "https://doi.org/10.1056/NEJMoa1204471",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-tonic",
+      "source_kind": "external-literature",
+      "source_id": null,
+      "short_text": "Lee et al., Nat Med, 2021",
+      "full_text": "Lee, J.-J. et al. A neuroimaging biomarker for sustained experimental and clinical pain. Nature Medicine 27, 174–182 (2021).",
+      "doi": "10.1038/s41591-020-1142-7",
+      "url": "https://doi.org/10.1038/s41591-020-1142-7",
+      "status": "verified"
+    },
+    {
+      "citation_id": "citation-edge",
+      "source_kind": "external-literature",
+      "source_id": null,
+      "short_text": "Novelli & Razi, Nat Commun, 2022",
+      "full_text": "Novelli, L. & Razi, A. A mathematical perspective on edge-centric brain functional connectivity. Nature Communications 13, 2693 (2022).",
+      "doi": "10.1038/s41467-022-29775-7",
+      "url": "https://doi.org/10.1038/s41467-022-29775-7",
+      "status": "verified"
+    }
+  ]
+}

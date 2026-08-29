@@ -81,7 +81,6 @@ class PageRecord(StrictModel):
 class SourceRecord(StrictModel):
     source_id: str
     path: str
-    sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     media_type: str
     status: Literal["ok", "needs-ocr", "encrypted", "unreadable"]
     title: str | None = None
@@ -109,7 +108,6 @@ class FigureAsset(StrictModel):
     asset_id: str
     source_id: str
     path: str
-    sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     kind: Literal["page-render", "embedded-image", "paper-figure-crop", "generated-figure"]
     width_px: int | None = None
     height_px: int | None = None
@@ -128,18 +126,40 @@ class AssetsManifest(StrictModel):
 
 class CitationRecord(StrictModel):
     citation_id: str
-    source_id: str
+    source_kind: Literal["input", "external-literature"] = "input"
+    source_id: str | None = None
     short_text: str
     full_text: str
     doi: str | None = None
     url: str | None = None
     status: Literal["verified", "unverified", "user-provided"]
 
+    @model_validator(mode="after")
+    def validate_source_reference(self) -> CitationRecord:
+        if self.source_kind == "input" and not self.source_id:
+            raise ValueError("input citations require source_id")
+        if self.source_kind == "external-literature" and not (self.doi or self.url):
+            raise ValueError("external-literature citations require a DOI or URL")
+        return self
+
 
 class Citations(StrictModel):
     schema_version: Literal["1.0"] = SCHEMA_VERSION
     job_id: str
     citations: list[CitationRecord]
+
+
+class AlternativeExplanation(StrictModel):
+    text: str = Field(min_length=1)
+    status: Literal["addressed", "partially-addressed", "unresolved"]
+    discriminating_test: str = Field(min_length=1)
+
+
+class ClaimAssessment(StrictModel):
+    demonstrated: str = Field(min_length=1)
+    not_demonstrated: str = Field(min_length=1)
+    alternative_explanations: list[AlternativeExplanation] = Field(default_factory=list)
+    next_test: str = Field(min_length=1)
 
 
 class Claim(StrictModel):
@@ -149,8 +169,46 @@ class Claim(StrictModel):
         "source-explicit", "source-supported", "user-provided", "skill-inference", "unsupported"
     ]
     status: Literal["supported", "needs-review", "excluded"]
+    scope: Literal["observation", "association", "prediction", "mechanism", "generalization"] | None = None
+    assessment: ClaimAssessment | None = None
     confidence: float | None = Field(default=None, ge=0, le=1)
     evidence_source_ids: list[str]
+    evidence_citation_ids: list[str] = Field(default_factory=list)
+
+
+class PhenomenonFrame(StrictModel):
+    model_config = ConfigDict(extra="forbid", validate_by_name=True, serialize_by_alias=True)
+
+    construct_text: str = Field(min_length=1, alias="construct")
+    temporal_scales: list[str] = Field(min_length=1)
+    observability: str = Field(min_length=1)
+    short_timescale_rationale: str = Field(min_length=1)
+    citation_ids: list[str] = Field(min_length=1)
+
+
+class PriorArtComparison(StrictModel):
+    approach: str = Field(min_length=1)
+    training_unit: str = Field(min_length=1)
+    evaluation_unit: str = Field(min_length=1)
+    strength: str = Field(min_length=1)
+    limitation: str = Field(min_length=1)
+    paper_increment: str = Field(min_length=1)
+    citation_ids: list[str] = Field(min_length=1)
+
+
+class TerminologyGuardrail(StrictModel):
+    term: str = Field(min_length=1)
+    preferred_language: str = Field(min_length=1)
+    avoid_language: str = Field(min_length=1)
+    rationale: str = Field(min_length=1)
+    citation_ids: list[str] = Field(default_factory=list)
+
+
+class CriticalFrame(StrictModel):
+    phenomenon: PhenomenonFrame
+    prior_art: list[PriorArtComparison] = Field(min_length=1)
+    evaluation_questions: list[str] = Field(min_length=3)
+    terminology_guardrails: list[TerminologyGuardrail] = Field(default_factory=list)
 
 
 class CropSpec(StrictModel):
@@ -184,6 +242,7 @@ class ScienceMetadata(StrictModel):
         Literal["locate", "compare", "rank", "estimate", "distribution", "trace"] | None
     ) = None
     shared_scale: bool | None = None
+    scale_note: str | None = None
     sample_size: str | None = None
     uncertainty_definition: str | None = None
     units: str | None = None
@@ -203,6 +262,9 @@ class SlidePlan(StrictModel):
     notes: list[str] = Field(default_factory=list)
     target_seconds: int = Field(ge=10, le=600)
     citation_ids: list[str] = Field(default_factory=list)
+    claim_ids: list[str] = Field(default_factory=list)
+    content_group: str | None = None
+    continuation_reason: str | None = None
     status: Literal["ready", "needs-review", "backup"] = "ready"
 
     @model_validator(mode="after")
@@ -220,14 +282,32 @@ class SlidePlan(StrictModel):
 
 
 class DeckPlan(StrictModel):
-    schema_version: Literal["1.0"] = SCHEMA_VERSION
+    schema_version: Literal["1.0", "1.1"] = SCHEMA_VERSION
     job_id: str
     scenario: Literal["paper-presentation"] = "paper-presentation"
     language: Literal["zh-CN", "en-US"]
     audience: str
     primary_message: str = Field(min_length=1)
+    critical_frame: CriticalFrame | None = None
     claims: list[Claim]
     slides: list[SlidePlan] = Field(min_length=4)
+
+    @model_validator(mode="after")
+    def validate_critical_contract(self) -> DeckPlan:
+        if self.schema_version == "1.1":
+            if self.critical_frame is None:
+                raise ValueError("deck-plan 1.1 requires critical_frame")
+            incomplete = [
+                claim.claim_id
+                for claim in self.claims
+                if claim.status != "excluded" and (claim.scope is None or claim.assessment is None)
+            ]
+            if incomplete:
+                raise ValueError(
+                    "deck-plan 1.1 claims require scope and assessment: "
+                    + ", ".join(incomplete)
+                )
+        return self
 
 
 def load_yaml_model(path: Path, model_type: type[StrictModel]) -> StrictModel:

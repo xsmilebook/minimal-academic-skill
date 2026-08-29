@@ -41,11 +41,10 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["source_id", "path", "sha256", "media_type", "status", "pages"],
+      "required": ["source_id", "path", "media_type", "status", "pages"],
       "properties": {
         "source_id": {"type": "string"},
         "path": {"type": "string"},
-        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "media_type": {"type": "string"},
         "status": {"enum": ["ok", "needs-ocr", "encrypted", "unreadable"]},
         "title": {"type": ["string", "null"]},
@@ -68,12 +67,11 @@
     "asset": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["asset_id", "source_id", "path", "sha256", "kind", "source_locator", "operations", "scientific_integrity"],
+      "required": ["asset_id", "source_id", "path", "kind", "source_locator", "operations", "scientific_integrity"],
       "properties": {
         "asset_id": {"type": "string"},
         "source_id": {"type": "string"},
         "path": {"type": "string"},
-        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "kind": {"enum": ["page-render", "embedded-image", "paper-figure-crop", "generated-figure"]},
         "width_px": {"type": ["integer", "null"]},
         "height_px": {"type": ["integer", "null"]},

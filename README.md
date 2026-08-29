@@ -31,6 +31,10 @@ Generated files are written to `dist/<job-id>/`. A deck is not final until Power
 
 Choose `--language zh-CN` or `--language en-US` when initializing a job. The selected language controls visible copy, notes, and the primary font family.
 
+## Reference evaluation
+
+Use `examples/lee-2026/job.yaml` for the primary local end-to-end visual evaluation when the Lee et al. (2026) paper PDF is available at the path declared by that job. The PDF is intentionally ignored by Git; do not commit or redistribute it. The synthetic `paper-mvp` fixture remains the reproducible CI test input.
+
 ## Visual-source policy
 
 The renderer accepts only text and reviewed figure images. A displayed image must be either a paper-PDF crop with an explicit `figure_ref` (for example, `Fig. 3b`) or a generated conceptual figure with complete generation metadata and an explicit declaration that it does not represent observed data. Raw paper pages, stock images, icons, decorative shapes, PowerPoint diagrams, chart redraws, arrows, boxes, and SVG reconstructions are rejected by the contracts or QA.

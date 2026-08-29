@@ -1,16 +1,45 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "job_id": "synthetic-paper",
   "scenario": "paper-presentation",
   "language": "zh-CN",
   "audience": "跨方向实验室成员",
   "primary_message": "示例干预提高了合成响应，但小样本限制了结论强度。",
+  "critical_frame": {
+    "phenomenon": {
+      "construct": "第 7 天的标准化合成响应",
+      "temporal_scales": ["单一终点：第 7 天"],
+      "observability": "通过合成论文中的标准化响应直接观察",
+      "short_timescale_rationale": "该 fixture 只用于验证一次终点比较，不支持时间过程推断。",
+      "citation_ids": ["citation-001"]
+    },
+    "prior_art": [
+      {
+        "approach": "合成对照组比较",
+        "training_unit": "不适用",
+        "evaluation_unit": "组均值与个体视图",
+        "strength": "提供方向一致的两种证据视图",
+        "limitation": "小样本且没有真实外部基线",
+        "paper_increment": "仅验证生成工具链能表达主张、证据与边界",
+        "citation_ids": ["citation-001"]
+      }
+    ],
+    "evaluation_questions": ["差异方向是否一致？", "不确定性和样本量如何限制结论？", "还需要什么数据才能外推？"],
+    "terminology_guardrails": []
+  },
   "claims": [
     {
       "claim_id": "claim-001",
       "text": "干预组的合成响应高于对照组。",
       "origin": "source-explicit",
       "status": "supported",
+      "scope": "association",
+      "assessment": {
+        "demonstrated": "合成数据中干预组响应高于对照组。",
+        "not_demonstrated": "未证明真实干预效果或外部可重复性。",
+        "alternative_explanations": [{"text": "小样本随机波动", "status": "unresolved", "discriminating_test": "增加独立样本并预注册重复分析。"}],
+        "next_test": "用更大独立样本重复同一比较。"
+      },
       "confidence": 1.0,
       "evidence_source_ids": ["source-001"]
     },
@@ -19,6 +48,13 @@
       "text": "每组仅包含 10 个合成样本。",
       "origin": "source-explicit",
       "status": "supported",
+      "scope": "observation",
+      "assessment": {
+        "demonstrated": "每组样本量为 10。",
+        "not_demonstrated": "未证明样本量足以稳定估计效应。",
+        "alternative_explanations": [],
+        "next_test": "报告功效或估计精度并扩大样本。"
+      },
       "confidence": 1.0,
       "evidence_source_ids": ["source-001"]
     }
@@ -52,6 +88,8 @@
       "notes": ["强调每组 n = 10，数据仅用于测试。"],
       "target_seconds": 105,
       "citation_ids": ["citation-001"],
+      "claim_ids": ["claim-001", "claim-002"],
+      "content_group": "design",
       "status": "ready"
     },
     {
@@ -89,6 +127,8 @@
       "notes": ["先讲坐标与误差定义，再比较方向，最后说明限制。"],
       "target_seconds": 190,
       "citation_ids": ["citation-001"],
+      "claim_ids": ["claim-001", "claim-002"],
+      "content_group": "primary-result",
       "status": "ready"
     },
     {
@@ -104,6 +144,8 @@
       "notes": ["区分观察到的差异与可推广的结论。"],
       "target_seconds": 150,
       "citation_ids": ["citation-001"],
+      "claim_ids": ["claim-002"],
+      "content_group": "limitations",
       "status": "ready"
     },
     {
@@ -119,6 +161,8 @@
       "notes": ["邀请听众讨论还需要哪些数据。"],
       "target_seconds": 120,
       "citation_ids": ["citation-001"],
+      "claim_ids": ["claim-001", "claim-002"],
+      "content_group": "synthesis",
       "status": "ready"
     }
   ]

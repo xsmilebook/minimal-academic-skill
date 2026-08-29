@@ -5,7 +5,13 @@ import PptxGenJS from "pptxgenjs";
 import YAML from "yaml";
 
 type Box = { x: number; y: number; w: number; h: number };
-type LayoutElement = { id: string; kind: string; box: Box; allow_overlap?: boolean };
+type TextLayout = {
+  fit_mode: "resize";
+  measured_lines: number;
+  measured_height: number;
+  max_height: number;
+};
+type LayoutElement = { id: string; kind: string; box: Box; allow_overlap?: boolean; text_layout?: TextLayout };
 type Panel = { asset_id: string; alt_text: string; label?: string | null; caption?: string | null };
 type SlidePlan = {
   slide_id: string;
@@ -19,6 +25,7 @@ type SlidePlan = {
   science?: {
     comparison_task?: string | null;
     shared_scale?: boolean | null;
+    scale_note?: string | null;
     sample_size?: string | null;
     uncertainty_definition?: string | null;
     units?: string | null;
@@ -30,7 +37,7 @@ type SlidePlan = {
   status: "ready" | "needs-review" | "backup";
 };
 type DeckPlan = {
-  schema_version: "1.0";
+  schema_version: "1.0" | "1.1";
   job_id: string;
   scenario: "paper-presentation";
   language: string;
@@ -43,6 +50,7 @@ type Asset = {
   path: string;
   width_px?: number | null;
   height_px?: number | null;
+  source_locator?: { page?: number | null; figure?: string | null };
 };
 type AssetsManifest = { assets: Asset[] };
 type Citation = {
@@ -115,8 +123,73 @@ export function validatePlanCapacity(slide: SlidePlan): void {
   }
 }
 
-function addElement(report: LayoutElement[], id: string, kind: string, box: Box, allowOverlap = false): void {
-  report.push({ id, kind, box, allow_overlap: allowOverlap || undefined });
+function glyphWidthEm(character: string): number {
+  if (/\s/u.test(character)) return 0.33;
+  if (/\p{Script=Han}|[\u3000-\u30ff\uff00-\uffef]/u.test(character)) return 1;
+  if (/[A-Z]/u.test(character)) return 0.65;
+  if (/[a-z]/u.test(character)) return 0.52;
+  if (/[0-9]/u.test(character)) return 0.55;
+  return 0.38;
+}
+
+function wrappedLines(text: string, availableWidthPt: number, fontSizePt: number): number {
+  let lines = 1;
+  let widthPt = 0;
+  for (const character of text) {
+    if (character === "\n") {
+      lines += 1;
+      widthPt = 0;
+      continue;
+    }
+    const nextWidth = glyphWidthEm(character) * fontSizePt;
+    if (widthPt > 0 && widthPt + nextWidth > availableWidthPt) {
+      lines += 1;
+      widthPt = nextWidth;
+    } else {
+      widthPt += nextWidth;
+    }
+  }
+  return lines;
+}
+
+export function measureBodyText(body: string[], container: Box, fontSizePt: number): TextLayout & { box: Box } {
+  const marginIn = 0.06;
+  const bulletIndentPt = 18;
+  const availableWidthPt = container.w * 72 - marginIn * 2 * 72 - bulletIndentPt;
+  const measuredLines = body.reduce(
+    (sum, item) => sum + wrappedLines(`• ${item}`, availableWidthPt, fontSizePt),
+    0,
+  );
+  const lineHeightIn = (fontSizePt * 1.25) / 72;
+  const paragraphSpacingIn = 10 / 72;
+  const measuredHeight = Math.max(
+    lineHeightIn + marginIn * 2,
+    measuredLines * lineHeightIn + Math.max(0, body.length - 1) * paragraphSpacingIn + marginIn * 2,
+  );
+  if (measuredHeight > container.h + 0.001) {
+    throw new Error(
+      `body needs ${measuredHeight.toFixed(2)}in but layout permits ${container.h.toFixed(2)}in; split the slide`,
+    );
+  }
+  const height = Number(measuredHeight.toFixed(3));
+  return {
+    fit_mode: "resize",
+    measured_lines: measuredLines,
+    measured_height: height,
+    max_height: container.h,
+    box: { ...container, h: height },
+  };
+}
+
+function addElement(
+  report: LayoutElement[],
+  id: string,
+  kind: string,
+  box: Box,
+  allowOverlap = false,
+  textLayout?: TextLayout,
+): void {
+  report.push({ id, kind, box, allow_overlap: allowOverlap || undefined, text_layout: textLayout });
 }
 
 function addTitle(
@@ -142,18 +215,21 @@ function addTitle(
 
 function addBody(slide: PptxGenJS.Slide, plan: SlidePlan, theme: Theme, box: Box, report: LayoutElement[]): void {
   if (!plan.body.length) return;
+  const measurement = measureBodyText(plan.body, box, theme.fonts.body_pt);
   const text = plan.body.map((item) => `• ${item}`).join("\n");
   slide.addText(text, {
-    ...box,
+    ...measurement.box,
     fontFace: theme.fonts.cjk,
     fontSize: theme.fonts.body_pt,
     color: theme.colors.text,
     margin: 0.06,
     breakLine: false,
-    valign: "middle",
+    fit: "resize",
+    valign: "top",
     paraSpaceAfter: 10,
   });
-  addElement(report, `${plan.slide_id}-body`, "body", box);
+  const { box: measuredBox, ...textLayout } = measurement;
+  addElement(report, `${plan.slide_id}-body`, "body", measuredBox, false, textLayout);
 }
 
 function addImagePanel(
@@ -243,11 +319,23 @@ function addFooter(
   addElement(report, `${plan.slide_id}-number`, "page-number", numberBox);
 }
 
-function addNotes(slide: PptxGenJS.Slide, plan: SlidePlan, citations: Map<string, Citation>): void {
+function addNotes(
+  slide: PptxGenJS.Slide,
+  plan: SlidePlan,
+  citations: Map<string, Citation>,
+  assets: Map<string, Asset>,
+): void {
   const sources = plan.citation_ids
     .map((id) => citations.get(id))
     .filter((item): item is Citation => Boolean(item))
     .map((item) => `- ${item.full_text}${item.url ? ` ${item.url}` : ""}`);
+  const figures = plan.panels
+    .map((panel) => assets.get(panel.asset_id)?.source_locator)
+    .filter((locator): locator is NonNullable<Asset["source_locator"]> => Boolean(locator))
+    .map(
+      (locator) =>
+        `- ${locator.figure ?? "Unlabeled figure"}${locator.page ? `, paper page ${locator.page}` : ""} (cropped)`,
+    );
   const noteText = [
     ...plan.notes,
     ...(plan.science
@@ -256,6 +344,7 @@ function addNotes(slide: PptxGenJS.Slide, plan: SlidePlan, citations: Map<string
           "[Science]",
           `- Comparison task: ${plan.science.comparison_task ?? "not-applicable"}`,
           `- Shared scale: ${String(plan.science.shared_scale ?? "not-applicable")}`,
+          `- Scale note: ${plan.science.scale_note ?? "not-applicable"}`,
           `- Sample size: ${plan.science.sample_size ?? "not-applicable"}`,
           `- Uncertainty: ${plan.science.uncertainty_definition ?? "not-applicable"}`,
           `- Units: ${plan.science.units ?? "not-applicable"}`,
@@ -266,6 +355,7 @@ function addNotes(slide: PptxGenJS.Slide, plan: SlidePlan, citations: Map<string
     "",
     "[Sources]",
     ...(sources.length ? sources : ["- No external source on this slide."]),
+    ...(figures.length ? ["", "[Figures]", ...figures] : []),
   ].join("\n");
   slide.addNotes(noteText);
 }
@@ -342,7 +432,7 @@ export async function buildPresentation(args: CliArgs): Promise<void> {
       if (plan.layout === "single-figure") {
         const asset = assetMap.get(plan.panels[0].asset_id);
         if (!asset) throw new Error(`Unknown asset ${plan.panels[0].asset_id}`);
-        addImagePanel(slide, plan.panels[0], asset, renderTheme, { x: 0.78, y: 1.4, w: 11.76, h: 4.72 }, `${plan.slide_id}-p1`, elements);
+        addImagePanel(slide, plan.panels[0], asset, renderTheme, { x: 0.78, y: 1.4, w: 11.76, h: 4.62 }, `${plan.slide_id}-p1`, elements);
       } else if (plan.layout === "comparison") {
         const containers = [
           { x: 0.72, y: 1.56, w: 5.79, h: 4.48 },
@@ -357,16 +447,16 @@ export async function buildPresentation(args: CliArgs): Promise<void> {
         if (plan.panels[0]) {
           const asset = assetMap.get(plan.panels[0].asset_id);
           if (!asset) throw new Error(`Unknown asset ${plan.panels[0].asset_id}`);
-          addImagePanel(slide, plan.panels[0], asset, renderTheme, { x: 0.72, y: 1.4, w: 7.35, h: 4.72 }, `${plan.slide_id}-p1`, elements);
+          addImagePanel(slide, plan.panels[0], asset, renderTheme, { x: 0.72, y: 1.4, w: 7.35, h: 4.62 }, `${plan.slide_id}-p1`, elements);
         }
-        addBody(slide, plan, renderTheme, { x: 8.45, y: 1.4, w: 4.16, h: 4.72 }, elements);
+        addBody(slide, plan, renderTheme, { x: 8.45, y: 1.4, w: 4.16, h: 4.62 }, elements);
       } else if (plan.layout === "text-only") {
         addBody(slide, plan, renderTheme, { x: 0.86, y: 1.55, w: 11.55, h: 4.65 }, elements);
       }
       addTakeaway(slide, plan, renderTheme, elements);
       addFooter(slide, plan, citationMap, renderTheme, index + 1, elements);
     }
-    addNotes(slide, plan, citationMap);
+    addNotes(slide, plan, citationMap, assetMap);
     report.slides.push({ slide_id: plan.slide_id, elements });
   });
 

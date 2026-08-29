@@ -8,5 +8,6 @@ __pycache__/
 .ruff_cache/
 .coverage
 release/
+examples/*.pdf
 .DS_Store
 Thumbs.db

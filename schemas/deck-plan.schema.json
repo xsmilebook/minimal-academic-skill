@@ -6,12 +6,13 @@
   "additionalProperties": false,
   "required": ["schema_version", "job_id", "scenario", "language", "audience", "primary_message", "claims", "slides"],
   "properties": {
-    "schema_version": {"const": "1.0"},
+    "schema_version": {"enum": ["1.0", "1.1"]},
     "job_id": {"type": "string"},
     "scenario": {"const": "paper-presentation"},
     "language": {"enum": ["zh-CN", "en-US"]},
     "audience": {"type": "string"},
     "primary_message": {"type": "string", "minLength": 1},
+    "critical_frame": {"anyOf": [{"$ref": "#/$defs/criticalFrame"}, {"type": "null"}]},
     "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
     "slides": {"type": "array", "minItems": 4, "items": {"$ref": "#/$defs/slide"}}
   },
@@ -25,8 +26,81 @@
         "text": {"type": "string"},
         "origin": {"enum": ["source-explicit", "source-supported", "user-provided", "skill-inference", "unsupported"]},
         "status": {"enum": ["supported", "needs-review", "excluded"]},
+        "scope": {"enum": ["observation", "association", "prediction", "mechanism", "generalization", null]},
+        "assessment": {"anyOf": [{"$ref": "#/$defs/claimAssessment"}, {"type": "null"}]},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-        "evidence_source_ids": {"type": "array", "items": {"type": "string"}}
+        "evidence_source_ids": {"type": "array", "items": {"type": "string"}},
+        "evidence_citation_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "alternativeExplanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "status", "discriminating_test"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "status": {"enum": ["addressed", "partially-addressed", "unresolved"]},
+        "discriminating_test": {"type": "string", "minLength": 1}
+      }
+    },
+    "claimAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["demonstrated", "not_demonstrated", "alternative_explanations", "next_test"],
+      "properties": {
+        "demonstrated": {"type": "string", "minLength": 1},
+        "not_demonstrated": {"type": "string", "minLength": 1},
+        "alternative_explanations": {"type": "array", "items": {"$ref": "#/$defs/alternativeExplanation"}},
+        "next_test": {"type": "string", "minLength": 1}
+      }
+    },
+    "phenomenonFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["construct", "temporal_scales", "observability", "short_timescale_rationale", "citation_ids"],
+      "properties": {
+        "construct": {"type": "string", "minLength": 1},
+        "temporal_scales": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "observability": {"type": "string", "minLength": 1},
+        "short_timescale_rationale": {"type": "string", "minLength": 1},
+        "citation_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "priorArtComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approach", "training_unit", "evaluation_unit", "strength", "limitation", "paper_increment", "citation_ids"],
+      "properties": {
+        "approach": {"type": "string", "minLength": 1},
+        "training_unit": {"type": "string", "minLength": 1},
+        "evaluation_unit": {"type": "string", "minLength": 1},
+        "strength": {"type": "string", "minLength": 1},
+        "limitation": {"type": "string", "minLength": 1},
+        "paper_increment": {"type": "string", "minLength": 1},
+        "citation_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "terminologyGuardrail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term", "preferred_language", "avoid_language", "rationale", "citation_ids"],
+      "properties": {
+        "term": {"type": "string", "minLength": 1},
+        "preferred_language": {"type": "string", "minLength": 1},
+        "avoid_language": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1},
+        "citation_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "criticalFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phenomenon", "prior_art", "evaluation_questions", "terminology_guardrails"],
+      "properties": {
+        "phenomenon": {"$ref": "#/$defs/phenomenonFrame"},
+        "prior_art": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/priorArtComparison"}},
+        "evaluation_questions": {"type": "array", "minItems": 3, "items": {"type": "string"}},
+        "terminology_guardrails": {"type": "array", "items": {"$ref": "#/$defs/terminologyGuardrail"}}
       }
     },
     "crop": {
@@ -74,6 +148,7 @@
           "properties": {
             "comparison_task": {"enum": ["locate", "compare", "rank", "estimate", "distribution", "trace", null]},
             "shared_scale": {"type": ["boolean", "null"]},
+            "scale_note": {"type": ["string", "null"]},
             "sample_size": {"type": ["string", "null"]},
             "uncertainty_definition": {"type": ["string", "null"]},
             "units": {"type": ["string", "null"]}
@@ -83,6 +158,9 @@
         "notes": {"type": "array", "items": {"type": "string"}},
         "target_seconds": {"type": "integer", "minimum": 10, "maximum": 600},
         "citation_ids": {"type": "array", "items": {"type": "string"}},
+        "claim_ids": {"type": "array", "items": {"type": "string"}},
+        "content_group": {"type": ["string", "null"]},
+        "continuation_reason": {"type": ["string", "null"]},
         "status": {"enum": ["ready", "needs-review", "backup"]}
       },
       "allOf": [
@@ -92,5 +170,18 @@
         {"if": {"properties": {"layout": {"const": "figure-text"}}}, "then": {"properties": {"panels": {"maxItems": 1}}}}
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"schema_version": {"const": "1.1"}}},
+      "then": {
+        "required": ["critical_frame"],
+        "properties": {
+          "critical_frame": {"$ref": "#/$defs/criticalFrame"},
+          "claims": {"items": {"required": ["scope", "assessment"]}},
+          "slides": {"items": {"required": ["claim_ids"]}}
+        }
+      }
+    }
+  ]
 }

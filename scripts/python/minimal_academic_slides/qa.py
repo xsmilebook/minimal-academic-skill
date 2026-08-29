@@ -52,6 +52,14 @@ def collect_issues(
                 "DeckPlan language must match the selected job language",
             )
         )
+    if deck.schema_version == "1.0":
+        issues.append(
+            Issue(
+                "warning",
+                "LEGACY_DECK_PLAN",
+                "DeckPlan 1.0 is accepted for compatibility but lacks the critical-analysis contract",
+            )
+        )
 
     for source in manifest.sources:
         if source.status != "ok":
@@ -61,8 +69,10 @@ def collect_issues(
             )
 
     for citation in citations.citations:
-        if citation.source_id not in source_ids:
+        if citation.source_kind == "input" and citation.source_id not in source_ids:
             issues.append(Issue("error", "UNKNOWN_CITATION_SOURCE", citation.citation_id))
+        if citation.source_kind == "external-literature" and not (citation.doi or citation.url):
+            issues.append(Issue("error", "EXTERNAL_CITATION_NO_LOCATOR", citation.citation_id))
         if citation.status == "unverified":
             issues.append(Issue("warning", "UNVERIFIED_CITATION", citation.citation_id))
 
@@ -75,11 +85,27 @@ def collect_issues(
                 issues.append(
                     Issue("error", "UNKNOWN_CLAIM_SOURCE", f"{claim.claim_id}: {source_id}")
                 )
+        for citation_id in claim.evidence_citation_ids:
+            if citation_id not in citation_map:
+                issues.append(
+                    Issue("error", "UNKNOWN_CLAIM_CITATION", f"{claim.claim_id}: {citation_id}")
+                )
         if claim.origin == "unsupported" and claim.status != "excluded":
             issues.append(Issue("error", "UNSUPPORTED_CLAIM_INCLUDED", claim.claim_id))
 
+    if deck.critical_frame is not None:
+        critical_citation_ids = set(deck.critical_frame.phenomenon.citation_ids)
+        for comparison in deck.critical_frame.prior_art:
+            critical_citation_ids.update(comparison.citation_ids)
+        for guardrail in deck.critical_frame.terminology_guardrails:
+            critical_citation_ids.update(guardrail.citation_ids)
+        for citation_id in critical_citation_ids:
+            if citation_id not in citation_map:
+                issues.append(Issue("error", "UNKNOWN_CRITICAL_FRAME_CITATION", citation_id))
+
     seen_slide_ids: set[str] = set()
     total_seconds = 0
+    previous_content_group: str | None = None
     for slide in deck.slides:
         total_seconds += slide.target_seconds
         if slide.slide_id in seen_slide_ids:
@@ -102,6 +128,38 @@ def collect_issues(
             issues.append(
                 Issue("error", "BODY_OVER_CAPACITY", "Split or shorten body copy", slide.slide_id)
             )
+        if deck.schema_version == "1.1" and slide.layout != "cover" and not slide.claim_ids:
+            issues.append(
+                Issue(
+                    "error",
+                    "MISSING_SLIDE_CLAIM",
+                    "DeckPlan 1.1 content slides must reference at least one claim",
+                    slide.slide_id,
+                )
+            )
+        for claim_id in slide.claim_ids:
+            if claim_id not in claim_ids:
+                issues.append(Issue("error", "UNKNOWN_SLIDE_CLAIM", claim_id, slide.slide_id))
+        if slide.content_group and slide.content_group == previous_content_group:
+            if not slide.continuation_reason:
+                issues.append(
+                    Issue(
+                        "error",
+                        "REDUNDANT_ADJACENT_SLIDE",
+                        "Adjacent slides in the same content group require a distinct continuation reason",
+                        slide.slide_id,
+                    )
+                )
+        elif slide.continuation_reason:
+            issues.append(
+                Issue(
+                    "warning",
+                    "ORPHAN_CONTINUATION_REASON",
+                    "continuation_reason is only meaningful after the same content_group",
+                    slide.slide_id,
+                )
+            )
+        previous_content_group = slide.content_group
         if slide.layout != "cover" and not slide.citation_ids and (slide.panels or slide.assertion):
             issues.append(
                 Issue(
@@ -117,7 +175,7 @@ def collect_issues(
         cited_source_ids = {
             citation_map[citation_id].source_id
             for citation_id in slide.citation_ids
-            if citation_id in citation_map
+            if citation_id in citation_map and citation_map[citation_id].source_id is not None
         }
         for panel in slide.panels:
             asset = asset_map.get(panel.asset_id)
@@ -221,12 +279,12 @@ def collect_issues(
                     )
                 )
             else:
-                if slide.science.shared_scale is not True:
+                if slide.science.shared_scale is not True and not slide.science.scale_note:
                     issues.append(
                         Issue(
                             "error",
                             "COMPARISON_SCALE_UNVERIFIED",
-                            "Confirm a shared scale or redesign the comparison",
+                            "Confirm a shared scale or explain the scale difference",
                             slide.slide_id,
                         )
                     )
@@ -284,6 +342,38 @@ def collect_issues(
                     or box["y"] + box["h"] > slide_height + 0.001
                 ):
                     issues.append(Issue("error", "OUT_OF_BOUNDS", element["id"], slide["slide_id"]))
+                if element["kind"] == "body":
+                    text_layout = element.get("text_layout", {})
+                    if text_layout.get("fit_mode") != "resize":
+                        issues.append(
+                            Issue(
+                                "error",
+                                "BODY_NOT_RESIZE_TO_CONTENT",
+                                element["id"],
+                                slide["slide_id"],
+                            )
+                        )
+                    measured_height = float(text_layout.get("measured_height", box["h"]))
+                    max_height = float(text_layout.get("max_height", box["h"]))
+                    measured_lines = int(text_layout.get("measured_lines", 0))
+                    if measured_height > max_height + 0.001:
+                        issues.append(
+                            Issue(
+                                "error",
+                                "BODY_OVER_CAPACITY",
+                                f"{element['id']} needs {measured_height:.2f}in, max {max_height:.2f}in",
+                                slide["slide_id"],
+                            )
+                        )
+                    if measured_lines <= 4 and box["h"] >= max_height * 0.8:
+                        issues.append(
+                            Issue(
+                                "error",
+                                "FIXED_OVERSIZED_BODY",
+                                element["id"],
+                                slide["slide_id"],
+                            )
+                        )
             for index, first in enumerate(elements):
                 if first.get("allow_overlap"):
                     continue

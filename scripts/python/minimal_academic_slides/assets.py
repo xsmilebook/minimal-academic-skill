@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 from .models import AssetsManifest, DeckPlan, FigureAsset, ScientificIntegrity
-from .paths import relative_posix, resolve_workspace_path, sha256_file
+from .paths import relative_posix, resolve_workspace_path
 
 
 def prepare_assets(
@@ -47,7 +47,6 @@ def prepare_assets(
                     asset_id=derived_id,
                     source_id=asset.source_id,
                     path=relative_posix(root, prepared_path),
-                    sha256=sha256_file(prepared_path),
                     kind="paper-figure-crop",
                     width_px=cropped.width,
                     height_px=cropped.height,

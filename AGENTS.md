@@ -30,7 +30,7 @@ Use UTF-8 and two-space indentation for Markdown, YAML, JSON, and TypeScript; Py
 
 ## Testing Guidelines
 
-Add pytest or Vitest coverage for every behavior change. Use `test_*.py` and `*.test.ts`. Visual changes require rebuilding the synthetic example, PowerPoint rendering, `mas qa`, and full-size inspection of every slide plus the contact sheet. Never accept an unreviewed crop or an overflow error.
+Add pytest or Vitest coverage for every behavior change. Use `test_*.py` and `*.test.ts`. Use `examples/lee-2026/job.yaml` as the primary local end-to-end visual benchmark when its ignored source PDF is available; keep the synthetic example for CI. Visual changes require PowerPoint rendering, `mas qa`, and full-size inspection of every slide plus the contact sheet. Never accept an unreviewed crop or an overflow error.
 
 ## Commit & Pull Request Guidelines
 

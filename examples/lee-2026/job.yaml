@@ -1,0 +1,15 @@
+schema_version: "1.0"
+job_id: "lee-2026-pain-decoding"
+scenario: "paper-presentation"
+language: "zh-CN"
+duration_min: 20
+audience: "跨方向神经科学与疼痛研究组成员"
+primary_message: "个体化脑网络表征可以解码慢性疼痛患者的自发疼痛波动，但结论仍需结合样本规模、个体差异与外部验证边界判断。"
+desired_response: "理解个体化疼痛解码的证据链，并能讨论其科学价值与泛化限制"
+theme: "assets/themes/minimal-science.yaml"
+inputs:
+  - path: "examples/Lee 等 - 2026 - Personalized brain decoding of spontaneous pain in individuals with chronic pain.pdf"
+    role: "primary-source"
+constraints:
+  preserve_original_figure_colors: true
+  max_main_slides: 18

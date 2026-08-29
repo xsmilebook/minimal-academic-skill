@@ -104,19 +104,20 @@ constraints:
   max_main_slides: 20
 ```
 
-所有路径先解析为工作区内绝对路径；远程 URL 必须下载到带校验和的缓存后处理。缺失 `duration_min` 或 `scenario` 时可从用户语义推断，低置信度则在 `assumptions.md` 中记录。
+所有路径先解析为工作区内绝对路径；远程 URL 必须下载到工作区缓存后处理。缺失 `duration_min` 或 `scenario` 时可从用户语义推断，低置信度则在 `assumptions.md` 中记录。
 
 ### 中间表示
 
 项目决定：内容推理与 PPTX 绘制之间使用版本化 `DeckPlan`。核心对象：
 
-- `SourceRecord`：文件哈希、页码/幻灯片号、DOI/URL、许可、提取方式。
-- `Claim`：文本、证据来源、置信度、是否为作者/用户/skill 推断。
+- `SourceRecord`：页码/幻灯片号、DOI/URL、许可、提取方式。
+- `CriticalFrame`：现象与时间尺度、既有基线、贯穿报告的评判问题和术语护栏。
+- `Claim`：文本、证据来源、范围，以及“证明/未证明/替代解释/下一步测试”评估。
 - `FigureAsset`：只允许带 `figure_ref` 的论文来源 `paper-figure-crop`，或带 generation record 的 `generated-figure` 进入 slide panel。
-- `SlidePlan`：主要交流目标、标题模式、可选 assertion、dominant evidence structure、视觉计划、notes、目标秒数、引用。
+- `SlidePlan`：主要交流目标、claim IDs、标题模式、可选 assertion、dominant evidence structure、内容组、必要拆页理由、视觉计划、notes、目标秒数、引用。
 - `DeckPlan`：场景、受众、总主张、叙事段落、主题和版本。
 
-生成器只接受通过 JSON Schema 验证的 `DeckPlan`，防止模型直接拼接坐标和不一致对象。
+生成器只接受通过 JSON Schema 验证的 `DeckPlan`。1.1 版强制 `critical_frame`，并要求每个进入主线的 claim 带范围和完整评估；1.0 仅为旧项目兼容，QA 标记 `LEGACY_DECK_PLAN`。
 
 ### 交付目录
 
@@ -153,7 +154,7 @@ dist/<job-id>/
 
 ### 3. Evidence map
 
-先构建“研究问题—主张—证据—限制”图，再写页面。合并重复主张，标记相互冲突的数据，区分：
+先构建“现象与时间尺度—既有基线—研究问题—主张—证据—替代解释—判别性测试”图，再写页面。合并重复主张，标记相互冲突的数据，区分：
 
 - `source-explicit`：来源直接表述；
 - `source-supported`：可由来源合理综合；
@@ -163,11 +164,11 @@ dist/<job-id>/
 
 ### 4. Storyboard
 
-生成 `DeckPlan`，计算每段和每页目标秒数。每页只设一个主要交流目标；evidence-bearing slides 默认采用 assertion title，question framing、method overview、timeline、divider 和 backup 可使用问题式或描述式标题。多个 panel 可以共同组成一个 dominant evidence structure。[SC-01](source-catalog.md#sc-01) [SC-41](source-catalog.md#sc-41) 若总时间超限，按优先级移动到 backup，而不是缩字。逐页时间是 pacing heuristic，最终由 rehearsal 校准。Storyboard 是内容审批点；自动模式可继续，但仍保存 diffable JSON。
+生成 `DeckPlan`，计算每段和每页目标秒数。每页只设一个主要交流目标；evidence-bearing slides 默认采用 assertion title，question framing、method overview、timeline、divider 和 backup 可使用问题式或描述式标题。多个 panel 可以共同组成一个 dominant evidence structure。[SC-01](source-catalog.md#sc-01) [SC-41](source-catalog.md#sc-41) 然后运行页面经济性检查：相邻同 `content_group` 页面必须合并，或由后一页的 `continuation_reason` 说明独立阅读任务。若总时间超限，按优先级移动到 backup，而不是缩字。逐页时间是 pacing heuristic，最终由 rehearsal 校准。Storyboard 是内容审批点；自动模式可继续，但仍保存 diffable JSON。
 
 ### 5. Asset preparation
 
-选择、裁切、转码、去外部空白和生成预览；禁止使用生成式修复重建科学数据。Figure planner 先声明 audience task（定位、比较、排序、估计、看分布或追踪路径），再决定 panel 组合与拆页。不得添加箭头、框、遮罩、图标或 SVG，也不得从数值重新绘图。每个资产写入 SHA-256、来源类型和处理链。Graphical perception 与视觉数据沟通的判断依据见 [SC-46](source-catalog.md#sc-46) 和 [SC-47](source-catalog.md#sc-47)。
+选择、裁切、转码、去外部空白和生成预览；禁止使用生成式修复重建科学数据。Figure planner 先声明 audience task（定位、比较、排序、估计、看分布或追踪路径），再决定 panel 组合与拆页。不得添加箭头、框、遮罩、图标或 SVG，也不得从数值重新绘图。每个资产写入来源类型和处理链。Graphical perception 与视觉数据沟通的判断依据见 [SC-46](source-catalog.md#sc-46) 和 [SC-47](source-catalog.md#sc-47)。
 
 ### 6. PPTX composition
 
@@ -179,7 +180,7 @@ dist/<job-id>/
 
 ### 8. Package
 
-写入 PPTX notes、文档属性、生成版本和输入哈希；交付源计划、引用和 QA，而不仅是二进制 PPTX。最终输出不得依赖临时绝对路径。
+写入 PPTX notes、文档属性和生成版本；交付源计划、引用和 QA，而不仅是二进制 PPTX。最终输出不得依赖临时绝对路径。
 
 ## 组件和版式 API
 
@@ -207,6 +208,7 @@ addSpeakerNotes(ctx, notes);
 - 可见元素白名单只有 text 与 image；image 来源白名单只有 `paper-figure-crop` 与 `generated-figure`。
 - 每个组件声明：所需数据、最小/最大尺寸、文本容量、无障碍字段、溢出策略。
 - 布局函数只能通过网格和 token 定位；若内容超限，返回错误并建议拆页，不自动缩到阈值以下。
+- Body 组件先以字号、字形宽度、可用宽度、行高和段后距确定性估算内容高度，再写入该高度并设置 `fit: resize`。布局报告记录 `measured_lines`、`measured_height`、`max_height` 和 `fit_mode`；短正文占据接近整个最大容器属于 QA 错误。
 
 成熟开源 skill 普遍强调渲染闭环和溢出零容忍；模块化 CLI 项目则说明模板抽取、图表和构建脚本值得分离。[SC-25](source-catalog.md#sc-25) [SC-28](source-catalog.md#sc-28)
 
@@ -223,7 +225,6 @@ addSpeakerNotes(ctx, notes);
   "asset_id": "paper1-fig3b",
   "source": "inputs/paper.pdf",
   "source_locator": {"page": 7, "figure": "3b"},
-  "sha256": "...",
   "operation": ["render@300dpi", "crop:120,220,1450,980"],
   "license": "article figure; presentation use to be confirmed",
   "scientific_integrity": {"axes_kept": true, "legend_kept": true}

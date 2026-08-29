@@ -171,7 +171,9 @@ def build(
     resolved_manifest_path = build_dir / "assets-manifest.resolved.json"
     write_json_model(resolved_plan_path, resolved_deck)
     write_json_model(resolved_manifest_path, resolved_manifest)
+    write_json_model(out_dir / "deck-plan.json", deck)
     write_json_model(out_dir / "assets-manifest.json", resolved_manifest)
+    write_json_model(out_dir / "citations.json", citation_set)
     try:
         theme_path = resolve_workspace_path(root, job.theme)
     except FileNotFoundError:

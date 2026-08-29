@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 
-import { containBox, validatePlanCapacity } from "../../scripts/pptx/render.js";
+import { containBox, measureBodyText, validatePlanCapacity } from "../../scripts/pptx/render.js";
 
 describe("renderer geometry", () => {
   it("contains wide images without distortion", () => {
@@ -44,6 +44,27 @@ describe("renderer geometry", () => {
         status: "ready",
       }),
     ).toThrow(/cannot contain panels/);
+  });
+
+  it("sizes short body text to content instead of the full layout box", () => {
+    const result = measureBodyText(
+      ["研究问题", "关键证据", "限制与下一步"],
+      { x: 0.86, y: 1.55, w: 11.55, h: 4.65 },
+      22,
+    );
+    expect(result.fit_mode).toBe("resize");
+    expect(result.measured_lines).toBe(3);
+    expect(result.box.h).toBeLessThan(2);
+  });
+
+  it("rejects body copy that cannot fit without reducing font size", () => {
+    expect(() =>
+      measureBodyText(
+        ["长段落".repeat(140)],
+        { x: 0.86, y: 1.55, w: 4.1, h: 2.2 },
+        22,
+      ),
+    ).toThrow(/split the slide/);
   });
 
   it("does not use PowerPoint drawing primitives", () => {

@@ -169,7 +169,6 @@ def test_raw_pdf_page_cannot_be_used_as_slide_visual(tmp_path: Path) -> None:
                 {
                     "source_id": "paper-source",
                     "path": "paper.pdf",
-                    "sha256": "0" * 64,
                     "media_type": "application/pdf",
                     "status": "ok",
                     "pages": [],
@@ -180,7 +179,6 @@ def test_raw_pdf_page_cannot_be_used_as_slide_visual(tmp_path: Path) -> None:
                     "asset_id": "raw-page",
                     "source_id": "paper-source",
                     "path": "page.png",
-                    "sha256": "0" * 64,
                     "kind": "page-render",
                     "width_px": 1600,
                     "height_px": 900,
@@ -311,3 +309,113 @@ def test_english_output_rejects_chinese_speaker_notes(tmp_path: Path) -> None:
         tmp_path,
     )
     assert any(issue.code == "LANGUAGE_CONTENT_MISMATCH" for issue in issues)
+
+
+def test_adjacent_content_group_requires_distinct_continuation_reason(tmp_path: Path) -> None:
+    job = Job(
+        job_id="economy-job",
+        duration_min=10,
+        audience="lab",
+        inputs=[{"path": "paper.pdf", "role": "primary-source"}],
+    )
+    deck = DeckPlan(
+        job_id=job.job_id,
+        language="zh-CN",
+        audience="lab",
+        primary_message="test",
+        claims=[],
+        slides=[
+            {
+                "slide_id": f"s{i}",
+                "layout": "text-only",
+                "communicative_goal": "explain",
+                "title_mode": "descriptive",
+                "title": f"Slide {i}",
+                "body": [],
+                "panels": [],
+                "notes": [],
+                "target_seconds": 150,
+                "citation_ids": [],
+                "content_group": "same-result" if i < 3 else None,
+                "status": "ready",
+            }
+            for i in range(1, 5)
+        ],
+    )
+    issues = collect_issues(
+        job,
+        deck,
+        AssetsManifest(job_id=job.job_id, sources=[], assets=[]),
+        Citations(job_id=job.job_id, citations=[]),
+        tmp_path,
+    )
+    assert any(issue.code == "REDUNDANT_ADJACENT_SLIDE" and issue.slide_id == "s2" for issue in issues)
+
+
+def test_layout_report_rejects_fixed_oversized_body_box(tmp_path: Path) -> None:
+    job = Job(
+        job_id="body-layout-job",
+        duration_min=10,
+        audience="lab",
+        inputs=[{"path": "paper.pdf", "role": "primary-source"}],
+    )
+    deck = DeckPlan(
+        job_id=job.job_id,
+        language="zh-CN",
+        audience="lab",
+        primary_message="test",
+        claims=[],
+        slides=[
+            {
+                "slide_id": f"s{i}",
+                "layout": "text-only",
+                "communicative_goal": "explain",
+                "title_mode": "descriptive",
+                "title": f"Slide {i}",
+                "body": ["short"] if i == 1 else [],
+                "panels": [],
+                "notes": [],
+                "target_seconds": 150,
+                "citation_ids": [],
+                "status": "ready",
+            }
+            for i in range(1, 5)
+        ],
+    )
+    report = tmp_path / "layout-report.json"
+    report.write_text(
+        json.dumps(
+            {
+                "slide_width": 13.333,
+                "slide_height": 7.5,
+                "slides": [
+                    {
+                        "slide_id": "s1",
+                        "elements": [
+                            {
+                                "id": "s1-body",
+                                "kind": "body",
+                                "box": {"x": 0.8, "y": 1.5, "w": 11.5, "h": 4.0},
+                                "text_layout": {
+                                    "fit_mode": "resize",
+                                    "measured_lines": 1,
+                                    "measured_height": 4.0,
+                                    "max_height": 4.65,
+                                },
+                            }
+                        ],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    issues = collect_issues(
+        job,
+        deck,
+        AssetsManifest(job_id=job.job_id, sources=[], assets=[]),
+        Citations(job_id=job.job_id, citations=[]),
+        tmp_path,
+        report,
+    )
+    assert any(issue.code == "FIXED_OVERSIZED_BODY" for issue in issues)

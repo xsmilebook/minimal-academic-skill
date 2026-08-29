@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from minimal_academic_slides.models import CropSpec, Job, SlidePlan
+from minimal_academic_slides.models import CitationRecord, CropSpec, DeckPlan, Job, SlidePlan
 from pydantic import ValidationError
 
 
@@ -108,3 +108,52 @@ def test_generated_figure_requires_reviewed_non_data_generation_record() -> None
     )
     assert job.inputs[1].generation is not None
     assert job.inputs[1].generation.represents_observed_data is False
+
+
+def test_deck_plan_11_requires_critical_frame_and_claim_assessment() -> None:
+    with pytest.raises(ValidationError, match="critical_frame"):
+        DeckPlan.model_validate(
+            {
+                "schema_version": "1.1",
+                "job_id": "critical-job",
+                "language": "zh-CN",
+                "audience": "lab",
+                "primary_message": "test",
+                "claims": [],
+                "slides": [
+                    {
+                        "slide_id": f"s{i}",
+                        "layout": "text-only",
+                        "communicative_goal": "test",
+                        "title_mode": "descriptive",
+                        "title": f"Slide {i}",
+                        "target_seconds": 30,
+                    }
+                    for i in range(4)
+                ],
+            }
+        )
+
+
+def test_external_literature_citation_requires_locator_not_input_source() -> None:
+    citation = CitationRecord.model_validate(
+        {
+            "citation_id": "prior-art",
+            "source_kind": "external-literature",
+            "short_text": "Prior art",
+            "full_text": "Prior art citation",
+            "doi": "10.1000/example",
+            "status": "verified",
+        }
+    )
+    assert citation.source_id is None
+    with pytest.raises(ValidationError, match="DOI or URL"):
+        CitationRecord.model_validate(
+            {
+                "citation_id": "missing",
+                "source_kind": "external-literature",
+                "short_text": "Missing",
+                "full_text": "Missing locator",
+                "status": "verified",
+            }
+        )

@@ -19,7 +19,7 @@ from .models import (
     TextBlock,
     write_json_model,
 )
-from .paths import relative_posix, resolve_workspace_path, sha256_file
+from .paths import relative_posix, resolve_workspace_path
 
 DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+", re.IGNORECASE)
 
@@ -48,7 +48,6 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
         raise ValueError("primary-source must be a PDF")
 
     source_id = "source-001"
-    source_hash = sha256_file(pdf_path)
     renders_dir = out_dir / "renders" / source_id
     extracted_dir = out_dir / "extracted" / source_id
     renders_dir.mkdir(parents=True, exist_ok=True)
@@ -59,7 +58,6 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
         source = SourceRecord(
             source_id=source_id,
             path=relative_posix(root, pdf_path),
-            sha256=source_hash,
             media_type="application/pdf",
             status="encrypted",
             pages=[],
@@ -91,7 +89,6 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
                 asset_id=f"{source_id}-page-{page.number + 1:03d}",
                 source_id=source_id,
                 path=relative_posix(root, page_path),
-                sha256=sha256_file(page_path),
                 kind="page-render",
                 width_px=pix.width,
                 height_px=pix.height,
@@ -124,7 +121,6 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
                     asset_id=f"{source_id}-image-{image_number:03d}",
                     source_id=source_id,
                     path=relative_posix(root, image_path),
-                    sha256=sha256_file(image_path),
                     kind="embedded-image",
                     width_px=width_px,
                     height_px=height_px,
@@ -144,7 +140,6 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
     source = SourceRecord(
         source_id=source_id,
         path=relative_posix(root, pdf_path),
-        sha256=source_hash,
         media_type="application/pdf",
         status=status,
         title=title,
@@ -183,7 +178,6 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
             SourceRecord(
                 source_id=generated_source_id,
                 path=relative_posix(root, generated_path),
-                sha256=sha256_file(generated_path),
                 media_type=media_type,
                 status="ok",
                 title=generated_path.stem,
@@ -196,7 +190,6 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
                 asset_id=generated_asset_id,
                 source_id=generated_source_id,
                 path=relative_posix(root, generated_path),
-                sha256=sha256_file(generated_path),
                 kind="generated-figure",
                 width_px=width_px,
                 height_px=height_px,

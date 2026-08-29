@@ -252,6 +252,32 @@
 
 **X · example_corpus｜University of New Hampshire Scholars’ Repository. “Thesis defense presentation” (example record).** 机构库中的答辩演示样例，用于验证长篇论文向口头报告压缩的方式。[记录页](https://scholars.unh.edu/thesis/1411/)
 
+## Lee 2026 基准的内容来源
+
+### SC-54
+
+**E3 · consensus_definition｜Raja, S. N., et al. (2020). “The revised International Association for the Study of Pain definition of pain.” Pain, 161(9), 1976–1982.** 将疼痛界定为与实际或潜在组织损伤相关或相似的不愉快感觉与情绪体验，并强调疼痛是个人体验；用于避免把疼痛简化为单一感觉强度。DOI: 10.1097/j.pain.0000000000001939. [PubMed](https://pubmed.ncbi.nlm.nih.gov/32694387/)
+
+### SC-55
+
+**E1 · primary_research｜Baliki, M. N., et al. (2006). “Chronic pain and the emotional brain: specific brain activity associated with spontaneous fluctuations of intensity of chronic back pain.” Journal of Neuroscience, 26(47), 12165–12173.** 通过连续评分研究慢性背痛自发强度波动，支持“慢性疼痛并非只在日/周尺度变化，扫描过程中也存在可观察波动”的背景论证。DOI: 10.1523/JNEUROSCI.3576-06.2006. [PubMed](https://pubmed.ncbi.nlm.nih.gov/17122041/)
+
+### SC-56
+
+**E1 · primary_research｜Wager, T. D., et al. (2013). “An fMRI-based neurologic signature of physical pain.” New England Journal of Medicine, 368, 1388–1397.** 建立跨个体训练与验证的诱发热痛神经 signature；用于界定 group decoder 的代表性能力与任务边界。DOI: 10.1056/NEJMoa1204471. [PubMed](https://pubmed.ncbi.nlm.nih.gov/23574118/)
+
+### SC-57
+
+**E1 · primary_research｜Lee, J.-J., et al. (2021). “A neuroimaging biomarker for sustained experimental and clinical pain.” Nature Medicine, 27, 174–182.** 基于多研究、多样本构建并外部验证持续疼痛的跨个体 signature；用于说明已有 group-level tonic pain decoder 的强基线。DOI: 10.1038/s41591-020-1142-7. [PubMed](https://pubmed.ncbi.nlm.nih.gov/33398186/)
+
+### SC-58
+
+**E1 · methods_research｜Novelli, L., & Razi, A. (2022). “A mathematical perspective on edge-centric brain functional connectivity.” Nature Communications, 13, 2693.** 将 edge time series 定义为标准化 BOLD 信号的逐时点乘积，并说明静态相关可由其时间平均得到；用于术语护栏：瞬时共同波动不等于已证明的稳定功能连接。DOI: 10.1038/s41467-022-29775-7. [全文](https://www.nature.com/articles/s41467-022-29775-7)
+
+### SC-59
+
+**E1 · primary_research｜Lee, J.-J., et al. (2026). “Personalized brain decoding of spontaneous pain in individuals with chronic pain.” Nature Neuroscience.** 当前本地端到端基准论文；用于核对个体内解码、edge time series 表述、跨人迁移和作者限定。DOI: 10.1038/s41593-026-02221-3. [出版页](https://www.nature.com/articles/s41593-026-02221-3)
+
 ## 局限
 
 本次检索未穷尽所有学科、语言和无障碍标准，也不是 PRISMA 系统综述。E1 研究多来自工程或医学教育，样本、讲者、课程和复合干预限制了对不同科研场景的外推；E2 研究提供可迁移机制，但不直接证明具体 PPT 参数。字号、页数、边距和时间预算主要是机构建议或 `P` 级默认，必须服从场地、屏幕、院系规定和听众距离。E3 专栏和指南负责实践转译，不与受控实验等价。公开样例存在幸存者偏差；项目只提取结构与质量维度，不把单个样例的风格当作默认模板。后续版本应记录各数据库候选数量、纳入/排除理由，并引入中文报告、不同 STEM/社科领域和不同图形素养听众的盲评样本。
