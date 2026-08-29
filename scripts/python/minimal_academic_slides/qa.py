@@ -128,12 +128,58 @@ def collect_issues(
             issues.append(
                 Issue("error", "BODY_OVER_CAPACITY", "Split or shorten body copy", slide.slide_id)
             )
-        if deck.schema_version == "1.1" and slide.layout != "cover" and not slide.claim_ids:
+        if (
+            deck.schema_version in {"1.1", "1.2"}
+            and slide.layout != "cover"
+            and not slide.claim_ids
+        ):
             issues.append(
                 Issue(
                     "error",
                     "MISSING_SLIDE_CLAIM",
                     "DeckPlan 1.1 content slides must reference at least one claim",
+                    slide.slide_id,
+                )
+            )
+        if slide.visual_request is not None:
+            request = slide.visual_request
+            if request.citation_id not in citation_map:
+                issues.append(
+                    Issue(
+                        "error",
+                        "UNKNOWN_VISUAL_REQUEST_CITATION",
+                        request.citation_id,
+                        slide.slide_id,
+                    )
+                )
+            if request.citation_id not in slide.citation_ids:
+                issues.append(
+                    Issue(
+                        "error",
+                        "UNCITED_VISUAL_REQUEST",
+                        "The requested reference figure must also appear in slide citation_ids",
+                        slide.slide_id,
+                    )
+                )
+            issues.append(
+                Issue(
+                    "warning",
+                    "VISUAL_EXTRACTION_PENDING",
+                    f"Extract {request.figure_ref}: {request.extraction_instruction}",
+                    slide.slide_id,
+                )
+            )
+        if (
+            deck.schema_version == "1.2"
+            and slide.section_role in {"background", "prior-art"}
+            and not slide.panels
+            and slide.visual_request is None
+        ):
+            issues.append(
+                Issue(
+                    "error",
+                    "BACKGROUND_VISUAL_MISSING",
+                    "Background/prior-art slides require a cited paper figure or an exact extraction request",
                     slide.slide_id,
                 )
             )

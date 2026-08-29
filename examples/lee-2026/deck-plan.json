@@ -1,199 +1,272 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "job_id": "lee-2026-pain-decoding",
   "scenario": "paper-presentation",
-  "language": "zh-CN",
-  "audience": "跨方向神经科学与疼痛研究组成员",
-  "primary_message": "密集纵向 fMRI 支持在单个慢性疼痛患者内解码自发疼痛波动，但这种能力高度个体化，尚不能直接外推为通用临床生物标志物。",
+  "language": "en-US",
+  "audience": "Cross-disciplinary neuroscience and pain research group",
+  "primary_message": "Dense longitudinal fMRI supports within-patient decoding of spontaneous pain fluctuations, but pain specificity and clinical generalization remain unestablished.",
   "critical_frame": {
     "phenomenon": {
-      "construct": "疼痛是个人化的感觉与情绪体验；本文观察的是纤维肌痛患者连续自报的自发疼痛强度波动。",
-      "temporal_scales": ["扫描内：秒至分钟", "跨 run：十分钟量级", "跨 session：日月至半年"],
-      "observability": "连续主观评分提供标签，fMRI edge time series 提供同时刻脑信号特征。",
-      "short_timescale_rationale": "慢性疼痛强度在一次扫描内也会自发波动，因此密集采样可把同一人的时间变化转化为可检验预测问题。",
+      "construct": "Pain is a personal sensory and emotional experience; this paper observes continuously self-reported fluctuations in spontaneous pain intensity in people with fibromyalgia.",
+      "temporal_scales": ["within scan: seconds to minutes", "across runs: tens of minutes", "across sessions: days to six months"],
+      "observability": "Continuous ratings provide the label; fMRI edge time series provide concurrent brain features.",
+      "short_timescale_rationale": "Chronic pain intensity fluctuates within a scan, so dense sampling turns within-person variation into a testable prediction problem.",
       "citation_ids": ["citation-iasp", "citation-baliki", "citation-paper"]
     },
     "prior_art": [{
-      "approach": "跨个体疼痛 signature / group decoder",
-      "training_unit": "多名参与者的群体数据",
-      "evaluation_unit": "未见参与者或独立研究中的疼痛状态",
-      "strength": "能够学习跨人共享、可外部验证的疼痛相关模式",
-      "limitation": "群体平均模式未必追踪单个慢性疼痛患者的自发时间波动",
-      "paper_increment": "转向单患者密集纵向建模，并把跨 session 的个体内预测作为主要评估单位",
+      "approach": "cross-participant pain signature or group decoder",
+      "training_unit": "pooled data from multiple participants",
+      "evaluation_unit": "unseen participants or independent studies",
+      "strength": "learns shared pain-related patterns that can be externally tested",
+      "limitation": "a group-average pattern may not track spontaneous fluctuations in one patient",
+      "paper_increment": "moves to dense single-patient modelling and evaluates prediction in held-out sessions from that same patient",
       "citation_ids": ["citation-nps", "citation-tonic", "citation-paper"]
     }],
     "evaluation_questions": [
-      "个体内预测是否在完整未见 session 中成立？",
-      "预测是否可能混入自我监测、运动报告、注意、显著性或时间自相关？",
-      "跨人失败究竟支持个体特异性，还是也反映疼痛类型、量表范围与状态覆盖差异？"
+      "Does within-person prediction survive a completely held-out session?",
+      "Could prediction reflect self-monitoring, motor report, attention, salience, or temporal autocorrelation?",
+      "Does cross-person failure imply individual specificity, or domain shift in pain type, rating range, and state coverage?"
     ],
     "terminology_guardrails": [{
       "term": "edge time series",
-      "preferred_language": "标准化区域信号逐时点乘积所表示的瞬时共同波动",
-      "avoid_language": "稳定功能连接或已证实的脑区通信",
-      "rationale": "静态相关可由 edge time series 的时间平均得到，但单时点值本身不证明稳定连接或因果通信。",
+      "preferred_language": "instantaneous cofluctuation computed as the product of two standardized regional signals",
+      "avoid_language": "stable functional connectivity or demonstrated communication between regions",
+      "rationale": "A static correlation can be obtained by averaging an edge time series, but a single time point does not establish stable connectivity or causal communication.",
       "citation_ids": ["citation-edge"]
     }]
   },
   "claims": [
     {
-      "claim_id": "claim-000", "text": "慢性疼痛是个人化体验，并可在扫描内的短时间尺度出现可观察的自发强度波动。", "origin": "source-supported", "status": "supported", "scope": "observation",
-      "assessment": {"demonstrated": "既有研究与本文设计支持扫描内连续自报波动可被观察。", "not_demonstrated": "短时波动不是疼痛全部维度，也不等于客观真值。", "alternative_explanations": [{"text": "评分轨迹可能包含报告行为与注意波动", "status": "unresolved", "discriminating_test": "加入匹配的非疼痛连续报告任务。"}], "next_test": "同时采集疼痛、注意、显著性和运动报告的对照轨迹。"},
+      "claim_id": "claim-000",
+      "text": "Chronic pain is a personal experience whose intensity can fluctuate at observable within-scan timescales.",
+      "origin": "source-supported", "status": "supported", "scope": "observation",
+      "assessment": {
+        "demonstrated": "Continuous within-scan fluctuations can be observed and modelled.",
+        "not_demonstrated": "Short-timescale intensity is not the whole construct of pain or objective ground truth.",
+        "alternative_explanations": [{"text": "The rating trace includes report behavior and attention.", "status": "unresolved", "discriminating_test": "Add a matched non-pain continuous-report task."}],
+        "next_test": "Measure pain, attention, salience, and motor-report control traces together."
+      },
       "confidence": 0.95, "evidence_source_ids": ["source-001"], "evidence_citation_ids": ["citation-iasp", "citation-baliki"]
     },
     {
-      "claim_id": "claim-001", "text": "研究使用密集纵向 fMRI 和个体化模型预测纤维肌痛患者的自发疼痛波动。", "origin": "source-explicit", "status": "supported", "scope": "observation",
-      "assessment": {"demonstrated": "两名主要参与者接受 23 与 28 次扫描并建立患者专属模型。", "not_demonstrated": "设计未证明同等数据量适用于更广泛患者。", "alternative_explanations": [{"text": "入组与完成大量扫描者可能具有选择性", "status": "unresolved", "discriminating_test": "在连续招募样本中记录可完成率与退出原因。"}], "next_test": "前瞻性评估更少扫描的个体校准方案。"},
+      "claim_id": "claim-001",
+      "text": "Dense longitudinal fMRI and individualized models are used to predict spontaneous pain fluctuations in fibromyalgia.",
+      "origin": "source-explicit", "status": "supported", "scope": "observation",
+      "assessment": {
+        "demonstrated": "The primary participants completed 23 and 28 sessions and received patient-specific models.",
+        "not_demonstrated": "The same burden is not shown feasible for a broader population.",
+        "alternative_explanations": [{"text": "People able to complete intensive scanning may be selected.", "status": "unresolved", "discriminating_test": "Record completion and attrition in consecutive recruitment."}],
+        "next_test": "Prospectively test lower-burden calibration schedules."
+      },
       "confidence": 1.0, "evidence_source_ids": ["source-001"], "evidence_citation_ids": ["citation-paper"]
     },
     {
-      "claim_id": "claim-002", "text": "两个主要参与者的模型在分钟到跨会话尺度均显著预测疼痛评分。", "origin": "source-explicit", "status": "supported", "scope": "prediction",
-      "assessment": {"demonstrated": "留一 session 评估中，预测与评分在两人内显著相关。", "not_demonstrated": "相关预测不证明模型读取疼痛本身或具有疼痛特异性。", "alternative_explanations": [{"text": "自我监测、运动报告、注意或显著性共同驱动脑信号与评分", "status": "unresolved", "discriminating_test": "加入匹配动作和内感受强度的非疼痛对照。"}, {"text": "时间自相关抬高有效样本量或性能", "status": "partially-addressed", "discriminating_test": "使用保留时间结构的置换和跨时段前瞻预测。"}], "next_test": "在预注册对照任务中检验增量效度与特异性。"},
+      "claim_id": "claim-002",
+      "text": "Models significantly predict pain ratings within both primary participants from minute to session timescales.",
+      "origin": "source-explicit", "status": "supported", "scope": "prediction",
+      "assessment": {
+        "demonstrated": "Prediction and ratings correlate in leave-one-session-out evaluation for both people.",
+        "not_demonstrated": "Correlation does not establish pain specificity or an objective readout.",
+        "alternative_explanations": [
+          {"text": "Self-monitoring, motor report, attention, or salience may drive both signal and rating.", "status": "unresolved", "discriminating_test": "Add matched motor and non-pain interoceptive controls."},
+          {"text": "Temporal autocorrelation may inflate performance.", "status": "partially-addressed", "discriminating_test": "Use structure-preserving permutations and prospective temporal tests."}
+        ],
+        "next_test": "Pre-register incremental-validity and specificity tests."
+      },
       "confidence": 1.0, "evidence_source_ids": ["source-001"], "evidence_citation_ids": ["citation-paper"]
     },
     {
-      "claim_id": "claim-003", "text": "时间平均尺度越长，相关与高低疼痛分类表现越高。", "origin": "source-supported", "status": "supported", "scope": "prediction",
-      "assessment": {"demonstrated": "更长聚合窗口对应更高 r 与 AUC。", "not_demonstrated": "性能提升不能单独归因于更好的神经解码。", "alternative_explanations": [{"text": "时间平均同时降低噪声并减少独立时间点", "status": "unresolved", "discriminating_test": "在匹配有效自由度和预测 horizon 下比较窗口。"}], "next_test": "报告性能—时间分辨率—有效样本量的联合权衡。"},
+      "claim_id": "claim-003",
+      "text": "Longer temporal averaging and more training sessions improve reported decoding performance.",
+      "origin": "source-supported", "status": "supported", "scope": "association",
+      "assessment": {
+        "demonstrated": "Longer aggregation windows and larger training sets produce higher performance.",
+        "not_demonstrated": "The gains cannot be attributed uniquely to neural information or sample count.",
+        "alternative_explanations": [{"text": "Averaging reduces noise, and later sessions may broaden state coverage.", "status": "unresolved", "discriminating_test": "Match effective degrees of freedom and rating distributions."}],
+        "next_test": "Report performance jointly with temporal resolution, effective sample size, and state coverage."
+      },
       "confidence": 0.95, "evidence_source_ids": ["source-001"], "evidence_citation_ids": ["citation-paper"]
     },
     {
-      "claim_id": "claim-004", "text": "训练会话增加与解码表现改善相关，常规少量会话可能不足。", "origin": "source-explicit", "status": "supported", "scope": "association",
-      "assessment": {"demonstrated": "随机子采样显示表现随训练 session 增加而改善。", "not_demonstrated": "未确定数据量与状态覆盖各自的贡献。", "alternative_explanations": [{"text": "后期 session 覆盖了更广疼痛范围或不同状态", "status": "unresolved", "discriminating_test": "在匹配评分分布与状态覆盖后重做学习曲线。"}], "next_test": "比较按数量与按状态覆盖度选择训练 session 的性能。"},
+      "claim_id": "claim-004",
+      "text": "The two participants rely on different regional patterns, and neither model transfers to the other participant.",
+      "origin": "source-explicit", "status": "supported", "scope": "generalization",
+      "assessment": {
+        "demonstrated": "Feature rankings differ, and swapped models fail in continuous prediction and classification.",
+        "not_demonstrated": "Two people cannot separate true individual specificity from domain shift.",
+        "alternative_explanations": [{"text": "Pain type, rating range, state coverage, medication, or movement induction may shift the domain.", "status": "unresolved", "discriminating_test": "Use stratified transfer after matching scales and states."}],
+        "next_test": "Compare individualized, hierarchical group, and few-shot calibrated models."
+      },
       "confidence": 1.0, "evidence_source_ids": ["source-001"], "evidence_citation_ids": ["citation-paper"]
     },
     {
-      "claim_id": "claim-005", "text": "两个参与者依赖的关键脑区不同，且模型不能跨参与者泛化。", "origin": "source-explicit", "status": "supported", "scope": "generalization",
-      "assessment": {"demonstrated": "特征重要性排序不同，交换模型后连续预测和分类均失败。", "not_demonstrated": "两人结果不能分离真正个体特异性与域偏移。", "alternative_explanations": [{"text": "疼痛类型、量表范围、状态覆盖、药物或运动诱发差异造成域偏移", "status": "unresolved", "discriminating_test": "扩大样本并在匹配量表和状态覆盖后做分层迁移。"}], "next_test": "比较完全个体化、分层群体和少样本校准模型。"},
-      "confidence": 1.0, "evidence_source_ids": ["source-001"], "evidence_citation_ids": ["citation-paper"]
-    },
-    {
-      "claim_id": "claim-006", "text": "研究证明了单患者内相关信号解码的可行性，但没有证明疼痛特异性或群体级临床泛化。", "origin": "source-supported", "status": "supported", "scope": "generalization",
-      "assessment": {"demonstrated": "两名高密度个案内的跨 session 预测成立。", "not_demonstrated": "未建立客观疼痛读取、独立患者泛化、临床净获益或低负担实施。", "alternative_explanations": [{"text": "模型解码的是与疼痛同步的通用内感受或报告过程", "status": "unresolved", "discriminating_test": "用多任务特异性与增量效度设计直接比较。"}], "next_test": "在独立多患者队列中预注册特异性、校准成本和临床效用终点。"},
+      "claim_id": "claim-005",
+      "text": "The study establishes within-patient correlated-signal decoding, not pain specificity or population-level clinical generalization.",
+      "origin": "source-supported", "status": "supported", "scope": "generalization",
+      "assessment": {
+        "demonstrated": "Cross-session prediction works in two intensively sampled cases.",
+        "not_demonstrated": "Objective pain reading, independent-patient transfer, clinical benefit, and low-burden deployment remain open.",
+        "alternative_explanations": [{"text": "The model may decode generic interoception or report processes synchronized with pain.", "status": "unresolved", "discriminating_test": "Compare multiple matched tasks for specificity and incremental validity."}],
+        "next_test": "Pre-register specificity, calibration cost, and clinical utility in an independent cohort."
+      },
       "confidence": 0.9, "evidence_source_ids": ["source-001"], "evidence_citation_ids": ["citation-paper"]
     },
     {
-      "claim_id": "claim-007", "text": "相对既有 group decoder，本文的真实增量是把预测单位转为单患者的自发时间波动。", "origin": "source-supported", "status": "supported", "scope": "generalization",
-      "assessment": {"demonstrated": "本文训练和测试患者专属模型，并直接检验跨人失败。", "not_demonstrated": "个体化路线尚未优于经过个体校准的群体模型。", "alternative_explanations": [{"text": "优势来自数据密度而非个体化模型本身", "status": "unresolved", "discriminating_test": "在相同数据预算下比较 group、fine-tuned 与 individualized 模型。"}], "next_test": "进行数据预算匹配的模型架构比较。"},
-      "confidence": 0.9, "evidence_source_ids": ["source-001"], "evidence_citation_ids": ["citation-nps", "citation-tonic", "citation-paper"]
+      "claim_id": "claim-006",
+      "text": "Relative to group decoders, the increment is changing the prediction unit to spontaneous fluctuations within one patient.",
+      "origin": "source-supported", "status": "supported", "scope": "generalization",
+      "assessment": {
+        "demonstrated": "The paper trains and tests patient-specific models and directly tests cross-person failure.",
+        "not_demonstrated": "Full individualization has not outperformed a calibrated group model.",
+        "alternative_explanations": [{"text": "The apparent advantage may come from data density rather than individualization.", "status": "unresolved", "discriminating_test": "Compare group, fine-tuned, and individualized models at the same data budget."}],
+        "next_test": "Run a data-budget-matched model comparison."
+      },
+      "confidence": 0.9, "evidence_source_ids": ["source-001", "source-reference-001"], "evidence_citation_ids": ["citation-nps", "citation-tonic", "citation-paper"]
     }
   ],
   "slides": [
     {
-      "slide_id": "slide-001", "layout": "cover", "communicative_goal": "建立论文身份与核心判断", "title_mode": "descriptive", "title": "个体化脑解码能否追踪慢性疼痛？", "assertion": null,
-      "body": ["Lee 等 · Nature Neuroscience · 2026", "Journal Club 测试版"], "panels": [], "takeaway": null,
-      "notes": ["建立问题：本文展示的是个体内预测，还是已经能够客观读取疼痛？"], "target_seconds": 40, "citation_ids": [], "claim_ids": [], "status": "ready"
+      "slide_id": "slide-001", "layout": "cover", "section_role": "cover",
+      "communicative_goal": "Identify the paper and frame the core question", "title_mode": "descriptive", "title": "Can personalized brain decoding track chronic pain?", "assertion": null,
+      "body": ["Lee et al. · Nature Neuroscience · 2026", "Journal Club test deck"], "panels": [], "takeaway": null,
+      "notes": ["Frame within-person prediction versus an objective readout of pain."], "target_seconds": 40, "citation_ids": [], "claim_ids": [], "status": "ready"
     },
     {
-      "slide_id": "slide-002", "layout": "text-only", "communicative_goal": "在结果前建立贯穿报告的三层评判框架", "title_mode": "question", "title": "这篇论文能证明什么，又还缺什么？", "assertion": null,
-      "body": ["能证明：高密度个案内，脑信号可预测未见 session 的同步疼痛评分", "不能证明：疼痛特异性、因果机制、独立患者临床泛化", "下一步：用匹配对照任务、域偏移分析与少扫描校准区分解释"], "panels": [],
-      "takeaway": "后续每个结果都同时检查性能、解释边界与判别性验证。",
-      "notes": ["先给结论边界，避免到最后一页才提出批判。", "三条主线：within-person validity、specificity、transferability。"],
-      "target_seconds": 70, "citation_ids": ["citation-paper", "citation-tonic"], "claim_ids": ["claim-006", "claim-007"], "content_group": "evaluation-frame", "status": "ready"
+      "slide_id": "slide-002", "layout": "text-only", "section_role": "critical-frame",
+      "communicative_goal": "Establish the evaluation frame before results", "title_mode": "question", "title": "What does this paper establish—and what remains open?", "assertion": null,
+      "body": ["Established: signals predict concurrent ratings in unseen sessions within two intensively sampled patients", "Not established: pain specificity, causal mechanism, or transfer to independent patients", "Next: matched controls, domain-shift analysis, and lower-burden calibration"], "panels": [],
+      "takeaway": "Read every result through validity, specificity, and transferability.",
+      "notes": ["State the inferential boundary now, not only in the final discussion.", "[Sources] Lee et al. 2026; Lee et al. 2021."],
+      "target_seconds": 70, "citation_ids": ["citation-paper", "citation-tonic"], "claim_ids": ["claim-005", "claim-006"], "content_group": "evaluation-frame", "status": "ready"
     },
     {
-      "slide_id": "slide-003", "layout": "text-only", "communicative_goal": "解释疼痛构念与短时间尺度研究的合理性", "title_mode": "assertion", "title": "慢性疼痛是个人体验，也会在一次扫描内波动", "assertion": "连续自报让分钟级自发疼痛变化成为可检验时间序列。",
-      "body": ["疼痛同时具有感觉与情绪维度，不能还原为单一脑读数", "慢性状态可持续数月或数年，但强度可在秒—分钟—日尺度变化", "本文预测的是与连续自报同步的个体内变化，而非患者之间的疼痛等级"], "panels": [],
-      "takeaway": "短时间尺度合理，但标签仍是主观报告，不是被替代的“真值”。",
-      "notes": ["区分慢性疼痛的病程尺度与强度波动尺度。", "说明为什么连续评分能构成预测标签，同时保留其行为成分。"],
-      "target_seconds": 75, "citation_ids": ["citation-iasp", "citation-baliki", "citation-paper"], "claim_ids": ["claim-000"], "content_group": "phenomenon", "status": "ready"
+      "slide_id": "slide-003", "layout": "text-only", "section_role": "background",
+      "communicative_goal": "Explain the pain construct and short-timescale analysis", "title_mode": "assertion", "title": "Chronic pain persists, but intensity fluctuates within a scan", "assertion": "Continuous self-report makes minute-scale spontaneous variation a testable time series.",
+      "body": ["Pain has sensory and emotional dimensions; it is not a single neural readout", "The condition persists for months or years, while intensity varies over seconds, minutes, and days", "This study predicts within-person change synchronized with report—not pain rank across patients"], "panels": [],
+      "visual_request": {
+        "citation_id": "citation-baliki", "figure_ref": "Fig. 1A-B",
+        "purpose": "Show an observed spontaneous-pain trace and the sustained/increasing phases used to study within-scan dynamics.",
+        "extraction_instruction": "Extract Fig. 1A-B from Baliki et al. (2006); keep the rating trace and phase-duration panels together, retaining axes, panel labels, and phase definitions.",
+        "status": "user-action-required"
+      },
+      "takeaway": "The timescale is valid, but the label remains subjective report.",
+      "notes": ["Distinguish chronic disease duration from within-scan intensity dynamics.", "[Sources] IASP definition; Baliki et al. 2006, Fig. 1A-B; Lee et al. 2026."],
+      "target_seconds": 75, "citation_ids": ["citation-iasp", "citation-baliki", "citation-paper"], "claim_ids": ["claim-000"], "content_group": "phenomenon", "status": "needs-review"
     },
     {
-      "slide_id": "slide-004", "layout": "text-only", "communicative_goal": "用强基线界定本文真实增量", "title_mode": "assertion", "title": "增量不在“解码疼痛”，而在单患者纵向预测", "assertion": "既有 group signatures 强调跨人共享模式；本文把训练与评估单位转向同一患者的时间波动。",
-      "body": ["既有路径：多参与者训练，在独立人或研究中验证共享疼痛模式", "本文路径：单人多 session 训练，留出完整 session 检验个体内泛化", "尚未比较：同等数据预算下，group、个体校准与完全个体化模型谁更优"], "panels": [],
-      "takeaway": "真正的问题是：个体化是否带来超出数据密度本身的增量价值？",
-      "notes": ["不要把 novelty 写成首次使用 LASSO 或 edge time series。", "用训练单位与评估单位对齐 prior art。"],
-      "target_seconds": 75, "citation_ids": ["citation-nps", "citation-tonic", "citation-paper"], "claim_ids": ["claim-007"], "content_group": "prior-art", "status": "ready"
+      "slide_id": "slide-004", "layout": "figure-text", "section_role": "prior-art",
+      "communicative_goal": "Use cited prior work to define the paper's increment", "title_mode": "assertion", "title": "The increment is longitudinal prediction within one patient", "assertion": "Prior decoders pursued shared and externally validated pain patterns; this paper changes the unit of training and evaluation.",
+      "body": ["Prior: group training; independent-study validation", "Current: many sessions per patient; hold out one full session", "Missing: equal-budget group vs calibrated vs individualized models"],
+      "panels": [{
+        "asset_id": "reference-figure-001", "alt_text": "Lee et al. 2021 Figure 1b showing group model development, selection, and independent validation",
+        "label": "Prior art · Lee et al. 2021, Fig. 1b", "caption": "Group model development with independent tests",
+        "crop": {"figure_ref": "Fig. 1b", "x": 0.0, "y": 0.34, "w": 1.0, "h": 0.34, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}
+      }],
+      "takeaway": "Does individualization add value beyond intensive sampling itself?",
+      "notes": ["Define novelty by training and evaluation units, not by LASSO or edge time series.", "[Sources] Wager et al. 2013; Lee et al. 2021, Fig. 1b; Lee et al. 2026."],
+      "target_seconds": 80, "citation_ids": ["citation-nps", "citation-tonic", "citation-paper"], "claim_ids": ["claim-006"], "content_group": "prior-art", "status": "ready"
     },
     {
-      "slide_id": "slide-005", "layout": "figure-text", "communicative_goal": "解释密集纵向采样设计", "title_mode": "assertion", "title": "两名参与者在半年内完成 23 和 28 次扫描", "assertion": "高密度重复测量为患者专属模型提供训练数据。",
-      "body": ["每次会话：3 个 10 min fMRI run", "扫描中连续报告自发疼痛", "第二个 run 前进行个体化疼痛诱发动作"],
-      "panels": [{"asset_id": "source-001-page-002", "alt_text": "Figure 1a：两名参与者在半年内的纵向扫描时间线", "label": "Fig. 1a · 纵向采样", "caption": "23 / 28 sessions；每次 3 × 10 min", "crop": {"figure_ref": "Fig. 1a", "x": 0.12, "y": 0.055, "w": 0.78, "h": 0.095, "integrity_reviewed": true, "preserves": ["axes", "panel-label"]}}],
-      "takeaway": "主要分析聚焦达到预设 ≥15 sessions 门槛的两人。", "notes": ["第三名参与者只有 13 sessions，未进入主要分析。", "密集采样提高单人训练能力，也带来可实施性与选择偏倚问题。"],
+      "slide_id": "slide-005", "layout": "figure-text", "section_role": "method",
+      "communicative_goal": "Explain dense longitudinal sampling", "title_mode": "assertion", "title": "Two participants completed 23 and 28 sessions over six months", "assertion": "Dense repeated measures provide training data for patient-specific models.",
+      "body": ["Each session: three 10-min fMRI runs", "Continuous report of spontaneous pain during scanning", "Individualized pain-inducing movement before run 2"],
+      "panels": [{"asset_id": "source-001-page-002", "alt_text": "Figure 1a, longitudinal scan timeline", "label": "Fig. 1a · longitudinal sampling", "caption": "23 / 28 sessions; 3 × 10 min per session", "crop": {"figure_ref": "Fig. 1a", "x": 0.12, "y": 0.055, "w": 0.78, "h": 0.095, "integrity_reviewed": true, "preserves": ["axes", "panel-label"]}}],
+      "takeaway": "Primary analyses focus on the two people who reached ≥15 sessions.",
+      "notes": ["A third participant completed 13 sessions and was excluded from primary analysis.", "Dense sampling raises feasibility and selection questions."],
       "target_seconds": 80, "citation_ids": ["citation-fig1"], "claim_ids": ["claim-001"], "content_group": "sampling", "status": "ready"
     },
     {
-      "slide_id": "slide-006", "layout": "figure-text", "communicative_goal": "准确解释 edge time series 特征", "title_mode": "descriptive", "title": "模型使用逐时点共同波动，而非稳定功能连接", "assertion": null,
-      "body": ["个体化脑分区", "区域信号逐时点标准化", "两区域信号乘积形成 edge time series", "单时点共同波动不证明稳定连接或因果通信"],
-      "panels": [{"asset_id": "source-001-page-002", "alt_text": "Figure 1c：从两个脑区时间序列计算 edge time series", "label": "Fig. 1c · edge time series", "caption": "标准化区域信号的逐时点乘积", "crop": {"figure_ref": "Fig. 1c", "x": 0.13, "y": 0.255, "w": 0.42, "h": 0.145, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}}],
-      "takeaway": "这是高维瞬时共同波动特征；解释应停留在预测关联层面。",
-      "notes": ["静态相关可看作 edge time series 的时间平均，但本文的单时点特征不等于稳定 FC。", "避免把特征重要性讲成脑区通信机制。"],
+      "slide_id": "slide-006", "layout": "figure-text", "section_role": "method",
+      "communicative_goal": "Define edge time series precisely", "title_mode": "descriptive", "title": "The features are instantaneous cofluctuations—not stable connectivity", "assertion": null,
+      "body": ["Patient-specific parcels", "Standardize regional time series", "Pairwise product at each time point", "Instantaneous product ≠ stable or causal connection"],
+      "panels": [{"asset_id": "source-001-page-002", "alt_text": "Figure 1c, computing an edge time series", "label": "Fig. 1c · edge time series", "caption": "Pointwise product of standardized regional signals", "crop": {"figure_ref": "Fig. 1c", "x": 0.13, "y": 0.255, "w": 0.42, "h": 0.145, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}}],
+      "takeaway": "Interpret these features at the level of predictive association.",
+      "notes": ["A static correlation is the temporal average, but an instant is not stable connectivity.", "[Sources] Lee et al. 2026, Fig. 1c; Novelli & Razi 2022."],
       "target_seconds": 85, "citation_ids": ["citation-fig1", "citation-edge"], "claim_ids": ["claim-001", "claim-002"], "content_group": "features", "status": "ready"
     },
     {
-      "slide_id": "slide-007", "layout": "single-figure", "communicative_goal": "解释交叉验证与时间尺度", "title_mode": "assertion", "title": "留一会话测试降低同会话信息泄漏", "assertion": "每次用未参与训练的完整 session 评估患者专属模型。", "body": [],
-      "panels": [{"asset_id": "source-001-page-002", "alt_text": "Figure 1e：留一会话交叉验证、时间平均以及相关和分类评估", "label": "Fig. 1e · 验证逻辑", "caption": "1 min、2 min、run 与 session 四个时间尺度", "crop": {"figure_ref": "Fig. 1e", "x": 0.12, "y": 0.397, "w": 0.79, "h": 0.128, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}}],
-      "takeaway": "跨 session 隔离比随机切时间点更可信，但时间自相关仍需专门检验。",
-      "notes": ["模型为 LASSO-PCR，并在训练折内选择正则化参数。", "完整 session 留出解决了一类泄漏，不自动解决标签与信号的共同慢漂移。"],
+      "slide_id": "slide-007", "layout": "single-figure", "section_role": "method",
+      "communicative_goal": "Explain cross-validation and temporal aggregation", "title_mode": "assertion", "title": "Holding out a full session reduces within-session leakage", "assertion": "Each model is evaluated on a session excluded from training.", "body": [],
+      "panels": [{"asset_id": "source-001-page-002", "alt_text": "Figure 1e, leave-one-session-out validation", "label": "Fig. 1e · validation logic", "caption": "1 min, 2 min, run, and session timescales", "crop": {"figure_ref": "Fig. 1e", "x": 0.12, "y": 0.397, "w": 0.79, "h": 0.128, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}}],
+      "takeaway": "Session isolation is credible, but slow autocorrelated drift still needs testing.",
+      "notes": ["The model is LASSO-PCR with regularization selected in the training fold.", "Holding out sessions does not remove shared slow drift in labels and brain signals."],
       "target_seconds": 95, "citation_ids": ["citation-fig1"], "claim_ids": ["claim-002"], "content_group": "validation", "status": "ready"
     },
     {
-      "slide_id": "slide-008", "layout": "comparison", "communicative_goal": "展示连续疼痛预测表现并限定解释", "title_mode": "assertion", "title": "两名参与者内均能预测，但相关不等于疼痛特异性", "assertion": "一分钟尺度 r = 0.40 / 0.51，完整 session 聚合后 r = 0.61 / 0.65。", "body": [],
+      "slide_id": "slide-008", "layout": "comparison", "section_role": "evidence",
+      "communicative_goal": "Show continuous prediction with limits", "title_mode": "assertion", "title": "Both within-person models predict—but correlation is not specificity", "assertion": "At 1 min, r = 0.40 / 0.51; at session level, r = 0.61 / 0.65.", "body": [],
       "panels": [
-        {"asset_id": "source-001-page-003", "alt_text": "Figure 2a：参与者 1 的实际与预测疼痛相关", "label": "A · Participant 1", "caption": "r = 0.40–0.61", "crop": {"figure_ref": "Fig. 2a", "x": 0.12, "y": 0.06, "w": 0.49, "h": 0.19, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}},
-        {"asset_id": "source-001-page-003", "alt_text": "Figure 2b：参与者 2 的实际与预测疼痛相关", "label": "B · Participant 2", "caption": "r = 0.51–0.65", "crop": {"figure_ref": "Fig. 2b", "x": 0.12, "y": 0.265, "w": 0.49, "h": 0.19, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}}
+        {"asset_id": "source-001-page-003", "alt_text": "Figure 2a, participant 1 prediction", "label": "A · Participant 1", "caption": "r = 0.40–0.61", "crop": {"figure_ref": "Fig. 2a", "x": 0.12, "y": 0.06, "w": 0.49, "h": 0.19, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}},
+        {"asset_id": "source-001-page-003", "alt_text": "Figure 2b, participant 2 prediction", "label": "B · Participant 2", "caption": "r = 0.51–0.65", "crop": {"figure_ref": "Fig. 2b", "x": 0.12, "y": 0.265, "w": 0.49, "h": 0.19, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}}
       ],
-      "science": {"comparison_task": "compare", "shared_scale": false, "scale_note": "两人的评分范围不同；比较相关方向与平均趋势，不比较绝对坐标。", "sample_size": "P1: 23 sessions; P2: 28 sessions", "uncertainty_definition": "95% CI from hierarchical bootstrap", "units": "Pearson r"},
-      "takeaway": "结果建立个体内预测效度；自我监测、运动报告、注意和显著性仍是竞争解释。",
-      "notes": ["先读一分钟结果，再看平均窗口。", "把 r 解释为同步预测关系，不称为客观疼痛读取。"],
+      "science": {"comparison_task": "compare", "shared_scale": false, "scale_note": "Rating ranges differ; compare correlation and averaging trend, not absolute coordinates.", "sample_size": "P1: 23 sessions; P2: 28 sessions", "uncertainty_definition": "95% CI from hierarchical bootstrap", "units": "Pearson r"},
+      "takeaway": "Within-person prediction is supported; reporting, attention, and salience remain alternatives.",
+      "notes": ["Read the 1-min estimate first, then the averaging trend.", "Describe correlation, not objective pain reading."],
       "target_seconds": 95, "citation_ids": ["citation-fig2"], "claim_ids": ["claim-002", "claim-003"], "content_group": "within-person-performance", "status": "ready"
     },
     {
-      "slide_id": "slide-009", "layout": "comparison", "communicative_goal": "用分类指标补充而非重复连续预测", "title_mode": "assertion", "title": "预测值可区分高低状态，但二分损失连续信息", "assertion": "一分钟 AUC = 0.71 / 0.76，session 尺度为 0.87 / 0.93。", "body": [],
+      "slide_id": "slide-009", "layout": "comparison", "section_role": "evidence",
+      "communicative_goal": "Use discrimination as a distinct reading task", "title_mode": "assertion", "title": "Predictions separate high and low states, at a cost", "assertion": "One-minute AUC = 0.71 / 0.76; session-level AUC = 0.87 / 0.93.", "body": [],
       "panels": [
-        {"asset_id": "source-001-page-003", "alt_text": "Figure 2c：参与者 1 的 ROC 曲线", "label": "C · Participant 1", "caption": "AUC = 0.71–0.87", "crop": {"figure_ref": "Fig. 2c", "x": 0.60, "y": 0.06, "w": 0.27, "h": 0.19, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}},
-        {"asset_id": "source-001-page-003", "alt_text": "Figure 2d：参与者 2 的 ROC 曲线", "label": "D · Participant 2", "caption": "AUC = 0.76–0.93", "crop": {"figure_ref": "Fig. 2d", "x": 0.60, "y": 0.265, "w": 0.27, "h": 0.19, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}}
+        {"asset_id": "source-001-page-003", "alt_text": "Figure 2c, participant 1 ROC curves", "label": "C · Participant 1", "caption": "AUC = 0.71–0.87", "crop": {"figure_ref": "Fig. 2c", "x": 0.60, "y": 0.06, "w": 0.27, "h": 0.19, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}},
+        {"asset_id": "source-001-page-003", "alt_text": "Figure 2d, participant 2 ROC curves", "label": "D · Participant 2", "caption": "AUC = 0.76–0.93", "crop": {"figure_ref": "Fig. 2d", "x": 0.60, "y": 0.265, "w": 0.27, "h": 0.19, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}}
       ],
       "science": {"comparison_task": "compare", "shared_scale": true, "scale_note": null, "sample_size": "P1: 23 sessions; P2: 28 sessions", "uncertainty_definition": "95% CI from hierarchical bootstrap", "units": "AUC"},
-      "takeaway": "AUC 是连续预测的后验判别视图，不是独立分类器的外部验证。",
-      "notes": ["这页回答决策型阅读任务，因此与上一页连续校准指标分开。", "强调中位数切分依赖个人评分分布。"],
-      "target_seconds": 80, "citation_ids": ["citation-fig2"], "claim_ids": ["claim-003"], "content_group": "within-person-performance", "continuation_reason": "从连续预测校准切换到高低状态判别这一不同阅读任务。", "status": "ready"
+      "takeaway": "AUC is a post-hoc view of continuous predictions, not external classifier validation.",
+      "notes": ["The median split depends on each participant's rating distribution."],
+      "target_seconds": 80, "citation_ids": ["citation-fig2"], "claim_ids": ["claim-003"], "content_group": "within-person-performance", "continuation_reason": "Switches from continuous calibration to high-versus-low discrimination.", "status": "ready"
     },
     {
-      "slide_id": "slide-010", "layout": "comparison", "communicative_goal": "区分训练数量与状态覆盖", "title_mode": "assertion", "title": "更多训练 session 提升表现，但数量不是唯一解释", "assertion": "显著预测所需 session 因人和时间尺度而异。", "body": [],
+      "slide_id": "slide-010", "layout": "comparison", "section_role": "evidence",
+      "communicative_goal": "Separate data quantity from state coverage", "title_mode": "assertion", "title": "More sessions help, but session count is not the only explanation", "assertion": "The performance threshold varies by person and timescale.", "body": [],
       "panels": [
-        {"asset_id": "source-001-page-004", "alt_text": "Figure 3a：参与者 1 的学习曲线", "label": "A · Participant 1", "caption": "显著门槛约 8–20 sessions", "crop": {"figure_ref": "Fig. 3a", "x": 0.06, "y": 0.06, "w": 0.40, "h": 0.205, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}},
-        {"asset_id": "source-001-page-004", "alt_text": "Figure 3b：参与者 2 的学习曲线", "label": "B · Participant 2", "caption": "显著门槛约 6–7 sessions", "crop": {"figure_ref": "Fig. 3b", "x": 0.46, "y": 0.06, "w": 0.49, "h": 0.205, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}}
+        {"asset_id": "source-001-page-004", "alt_text": "Figure 3a, participant 1 learning curves", "label": "A · Participant 1", "caption": "Threshold ≈ 8–20 sessions", "crop": {"figure_ref": "Fig. 3a", "x": 0.06, "y": 0.06, "w": 0.40, "h": 0.205, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}},
+        {"asset_id": "source-001-page-004", "alt_text": "Figure 3b, participant 2 learning curves", "label": "B · Participant 2", "caption": "Threshold ≈ 6–7 sessions", "crop": {"figure_ref": "Fig. 3b", "x": 0.46, "y": 0.06, "w": 0.49, "h": 0.205, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}}
       ],
-      "science": {"comparison_task": "compare", "shared_scale": false, "scale_note": "横轴最大 session 数和纵轴上限不同；比较增长趋势与门槛。", "sample_size": "P1: 23 sessions; P2: 28 sessions", "uncertainty_definition": "95% CI across 100 random-subsampling iterations", "units": "Pearson r"},
-      "takeaway": "学习曲线同时混合数据量与疼痛范围、状态和时间覆盖。",
-      "notes": ["常规四五次扫描可能不足，但不能据此给所有患者设统一门槛。", "建议匹配评分分布后重算学习曲线。"],
-      "target_seconds": 90, "citation_ids": ["citation-fig3"], "claim_ids": ["claim-004"], "content_group": "data-requirement", "status": "ready"
+      "science": {"comparison_task": "compare", "shared_scale": false, "scale_note": "Axis limits differ; compare growth patterns and thresholds.", "sample_size": "P1: 23 sessions; P2: 28 sessions", "uncertainty_definition": "95% CI across 100 random-subsampling iterations", "units": "Pearson r"},
+      "takeaway": "Learning curves mix sample size with pain-range and state coverage.",
+      "notes": ["These two curves cannot define a universal scanning threshold."],
+      "target_seconds": 90, "citation_ids": ["citation-fig3"], "claim_ids": ["claim-003"], "content_group": "data-requirement", "status": "ready"
     },
     {
-      "slide_id": "slide-011", "layout": "comparison", "communicative_goal": "合并比较两名参与者的特征重要性", "title_mode": "assertion", "title": "同样能预测，但依赖不同脑模式", "assertion": "P1 更偏颞极/海马，P2 更偏运动/躯体感觉区域。", "body": [],
+      "slide_id": "slide-011", "layout": "comparison", "section_role": "evidence",
+      "communicative_goal": "Compare feature patterns in one slide", "title_mode": "assertion", "title": "Similar accuracy depends on different brain patterns", "assertion": "P1 emphasizes temporal/hippocampal regions; P2 emphasizes sensorimotor regions.", "body": [],
       "panels": [
-        {"asset_id": "source-001-page-005", "alt_text": "Figure 4a：参与者 1 的置换特征重要性", "label": "P1 · temporal / hippocampal", "caption": "置换区域连接后的预测下降", "crop": {"figure_ref": "Fig. 4a", "x": 0.13, "y": 0.06, "w": 0.75, "h": 0.215, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}},
-        {"asset_id": "source-001-page-005", "alt_text": "Figure 4b：参与者 2 的置换特征重要性", "label": "P2 · sensorimotor", "caption": "色标不同，不比较绝对颜色", "crop": {"figure_ref": "Fig. 4b", "x": 0.13, "y": 0.285, "w": 0.75, "h": 0.21, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}}
+        {"asset_id": "source-001-page-005", "alt_text": "Figure 4a, participant 1 feature importance", "label": "P1 · temporal / hippocampal", "caption": "Prediction drop after permuting regional edges", "crop": {"figure_ref": "Fig. 4a", "x": 0.13, "y": 0.06, "w": 0.75, "h": 0.215, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}},
+        {"asset_id": "source-001-page-005", "alt_text": "Figure 4b, participant 2 feature importance", "label": "P2 · sensorimotor", "caption": "Color scales differ; compare rankings", "crop": {"figure_ref": "Fig. 4b", "x": 0.13, "y": 0.285, "w": 0.75, "h": 0.21, "integrity_reviewed": true, "preserves": ["legend", "panel-label"]}}
       ],
-      "science": {"comparison_task": "compare", "shared_scale": false, "scale_note": "两图重要性色标范围不同，只比较区域排序与空间模式。", "sample_size": "two intensively sampled participants", "uncertainty_definition": "permutation feature-importance drop; no common inferential interval shown", "units": "change in prediction–outcome correlation"},
-      "takeaway": "差异支持模型异质性，但特征重要性不是疼痛机制或因果定位。",
-      "notes": ["在一页完成 P1/P2 的对照，不逐人按图翻页。", "疼痛表型、动作、药物和状态覆盖都可能影响模式。"],
-      "target_seconds": 100, "citation_ids": ["citation-fig4"], "claim_ids": ["claim-005"], "content_group": "individual-patterns", "status": "ready"
+      "science": {"comparison_task": "compare", "shared_scale": false, "scale_note": "Importance color ranges differ; compare ranking and spatial pattern only.", "sample_size": "two intensively sampled participants", "uncertainty_definition": "permutation feature-importance drop; no common interval shown", "units": "change in prediction–outcome correlation"},
+      "takeaway": "Pattern heterogeneity is not a causal pain mechanism.",
+      "notes": ["Pain phenotype, movement, medication, and state coverage may shape the patterns."],
+      "target_seconds": 100, "citation_ids": ["citation-fig4"], "claim_ids": ["claim-004"], "content_group": "individual-patterns", "status": "ready"
     },
     {
-      "slide_id": "slide-012", "layout": "comparison", "communicative_goal": "同时展示跨人连续预测与分类失败", "title_mode": "assertion", "title": "跨人迁移同时在连续预测和分类上失败", "assertion": "跨人 r 接近零或为负，AUC 约 0.48–0.56。", "body": [],
+      "slide_id": "slide-012", "layout": "comparison", "section_role": "evidence",
+      "communicative_goal": "Show converging cross-person failure", "title_mode": "assertion", "title": "Cross-person transfer fails in prediction and classification", "assertion": "Cross-person r is near zero or negative; AUC is approximately 0.48–0.56.", "body": [],
       "panels": [
-        {"asset_id": "source-001-page-006", "alt_text": "Figure 5a,b：双向跨人连续预测相关", "label": "连续预测 · Fig. 5a,b", "caption": "r = −0.27–0.04", "crop": {"figure_ref": "Fig. 5a,b", "x": 0.06, "y": 0.06, "w": 0.58, "h": 0.465, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}},
-        {"asset_id": "source-001-page-006", "alt_text": "Figure 5c,d：双向跨人高低疼痛分类", "label": "分类 · Fig. 5c,d", "caption": "AUC = 0.48–0.56", "crop": {"figure_ref": "Fig. 5c,d", "x": 0.625, "y": 0.06, "w": 0.34, "h": 0.465, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}}
+        {"asset_id": "source-001-page-006", "alt_text": "Figure 5a-b, cross-person continuous prediction", "label": "Continuous prediction · Fig. 5a,b", "caption": "r = −0.27–0.04", "crop": {"figure_ref": "Fig. 5a,b", "x": 0.06, "y": 0.06, "w": 0.58, "h": 0.465, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}},
+        {"asset_id": "source-001-page-006", "alt_text": "Figure 5c-d, cross-person classification", "label": "Classification · Fig. 5c,d", "caption": "AUC = 0.48–0.56", "crop": {"figure_ref": "Fig. 5c,d", "x": 0.625, "y": 0.06, "w": 0.34, "h": 0.465, "integrity_reviewed": true, "preserves": ["axes", "legend", "uncertainty", "panel-label"]}}
       ],
-      "science": {"comparison_task": "compare", "shared_scale": false, "scale_note": "左为相关，右为 AUC；指标不同，只比较是否偏离各自随机基线。", "sample_size": "P1: 23 sessions; P2: 28 sessions", "uncertainty_definition": "95% CI from hierarchical bootstrap", "units": "Pearson r and AUC"},
-      "takeaway": "失败与个体特异性一致，但两人数据不能排除疼痛类型、量表范围和状态覆盖造成的域偏移。",
-      "notes": ["把连续预测与分类作为一次 converging evidence 展示。", "避免把跨人失败直接升级为已证明的个体神经指纹。"],
-      "target_seconds": 100, "citation_ids": ["citation-fig5"], "claim_ids": ["claim-005"], "content_group": "transfer-failure", "status": "ready"
+      "science": {"comparison_task": "compare", "shared_scale": false, "scale_note": "Left is r and right is AUC; compare departure from each null baseline.", "sample_size": "P1: 23 sessions; P2: 28 sessions", "uncertainty_definition": "95% CI from hierarchical bootstrap", "units": "Pearson r and AUC"},
+      "takeaway": "Failure is consistent with specificity, but two people cannot rule out domain shift.",
+      "notes": ["Do not upgrade cross-person failure to a proven individual neural fingerprint."],
+      "target_seconds": 100, "citation_ids": ["citation-fig5"], "claim_ids": ["claim-004"], "content_group": "transfer-failure", "status": "ready"
     },
     {
-      "slide_id": "slide-013", "layout": "text-only", "communicative_goal": "系统审计主要竞争解释", "title_mode": "assertion", "title": "当前结果更像个体内相关信号解码，而非客观读痛", "assertion": "性能成立，但 construct specificity 与临床泛化尚未建立。",
-      "body": ["报告过程：自我监测、手部动作与反应准备可能同步进入特征", "状态过程：注意、显著性、情绪与一般内感受可能共同变化", "时间结构：平均与慢漂移可能提高相关和 AUC", "跨人域偏移：疼痛类型、评分范围、状态覆盖与药物差异未被两人样本分开"], "panels": [],
-      "takeaway": "这些不是推翻结果，而是界定下一轮实验必须区分的解释。",
-      "notes": ["逐项区分论文已处理、部分处理和未处理。", "强调预测有效性与构念特异性是不同问题。"],
-      "target_seconds": 110, "citation_ids": ["citation-paper", "citation-edge"], "claim_ids": ["claim-002", "claim-005", "claim-006"], "content_group": "critical-audit", "status": "ready"
+      "slide_id": "slide-013", "layout": "text-only", "section_role": "critical-synthesis",
+      "communicative_goal": "Audit competing explanations", "title_mode": "assertion", "title": "This is correlated-signal decoding—not objective pain reading", "assertion": "Prediction works, but construct specificity and clinical generalization are not established.",
+      "body": ["Report process: self-monitoring, hand movement, and response preparation", "State process: attention, salience, emotion, and general interoception", "Temporal structure: averaging and slow drift may improve r and AUC", "Domain shift: pain type, rating range, state coverage, and medication"], "panels": [],
+      "takeaway": "These alternatives define what the next experiment must distinguish.",
+      "notes": ["Predictive validity and construct specificity are different questions."],
+      "target_seconds": 110, "citation_ids": ["citation-paper", "citation-edge"], "claim_ids": ["claim-002", "claim-004", "claim-005"], "content_group": "critical-audit", "status": "ready"
     },
     {
-      "slide_id": "slide-014", "layout": "text-only", "communicative_goal": "给出平衡结论和判别性验证路线", "title_mode": "question", "title": "如何把概念验证推进到临床可用？", "assertion": null,
-      "body": ["特异性：加入匹配运动报告、非疼痛内感受、注意与显著性任务", "迁移性：扩大患者数，匹配评分范围与状态覆盖，比较分层和少样本校准", "可实施性：预注册更少 session 的校准门槛、稳定性与临床增量效度"], "panels": [],
-      "takeaway": "总体判断：个体内预测有说服力；客观疼痛标志物与临床泛化仍待建立。",
-      "notes": ["回收开头的三层 claim：能证明、不能证明、下一步。", "邀请听众优先讨论哪种对照最能区分疼痛与报告过程。"],
-      "target_seconds": 105, "citation_ids": ["citation-paper"], "claim_ids": ["claim-006", "claim-007"], "content_group": "next-validation", "status": "ready"
+      "slide_id": "slide-014", "layout": "text-only", "section_role": "close",
+      "communicative_goal": "Give a balanced conclusion and validation path", "title_mode": "question", "title": "What would move this proof of concept toward clinical use?", "assertion": null,
+      "body": ["Specificity: matched motor-report, non-pain interoception, attention, and salience tasks", "Transfer: more patients, matched rating ranges and states, hierarchical and few-shot calibration", "Feasibility: pre-register lower-session thresholds, stability, and incremental clinical value"], "panels": [],
+      "takeaway": "Verdict: within-person prediction is convincing; an objective pain biomarker and clinical transfer are not.",
+      "notes": ["Return to the opening frame: established, not established, and next test."],
+      "target_seconds": 105, "citation_ids": ["citation-paper"], "claim_ids": ["claim-005", "claim-006"], "content_group": "next-validation", "status": "ready"
     }
   ]
 }

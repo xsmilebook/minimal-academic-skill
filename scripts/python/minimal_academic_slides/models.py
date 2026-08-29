@@ -24,8 +24,14 @@ class GenerationRecord(StrictModel):
 
 class JobInput(StrictModel):
     path: str
-    role: Literal["primary-source", "author-notes", "generated-figure"]
+    role: Literal["primary-source", "reference-figure", "author-notes", "generated-figure"]
     generation: GenerationRecord | None = None
+    citation_id: str | None = None
+    figure_ref: str | None = None
+    source_title: str | None = None
+    doi: str | None = None
+    url: str | None = None
+    license: str | None = None
 
     @model_validator(mode="after")
     def validate_generation_record(self) -> JobInput:
@@ -33,6 +39,21 @@ class JobInput(StrictModel):
             raise ValueError("generated-figure inputs require generation metadata")
         if self.role != "generated-figure" and self.generation is not None:
             raise ValueError("generation metadata is only valid for generated-figure inputs")
+        if self.role == "reference-figure":
+            missing = [
+                field_name
+                for field_name in ("citation_id", "figure_ref", "source_title")
+                if not getattr(self, field_name)
+            ]
+            if missing:
+                raise ValueError("reference-figure inputs require " + ", ".join(missing))
+            if not (self.doi or self.url):
+                raise ValueError("reference-figure inputs require a DOI or URL")
+        elif any(
+            getattr(self, field_name)
+            for field_name in ("citation_id", "figure_ref", "source_title", "doi", "url", "license")
+        ):
+            raise ValueError("reference metadata is only valid for reference-figure inputs")
         return self
 
 
@@ -80,6 +101,9 @@ class PageRecord(StrictModel):
 
 class SourceRecord(StrictModel):
     source_id: str
+    source_role: Literal["primary-source", "reference-source", "generated-figure"] = (
+        "primary-source"
+    )
     path: str
     media_type: str
     status: Literal["ok", "needs-ocr", "encrypted", "unreadable"]
@@ -169,7 +193,9 @@ class Claim(StrictModel):
         "source-explicit", "source-supported", "user-provided", "skill-inference", "unsupported"
     ]
     status: Literal["supported", "needs-review", "excluded"]
-    scope: Literal["observation", "association", "prediction", "mechanism", "generalization"] | None = None
+    scope: (
+        Literal["observation", "association", "prediction", "mechanism", "generalization"] | None
+    ) = None
     assessment: ClaimAssessment | None = None
     confidence: float | None = Field(default=None, ge=0, le=1)
     evidence_source_ids: list[str]
@@ -248,15 +274,37 @@ class ScienceMetadata(StrictModel):
     units: str | None = None
 
 
+class VisualRequest(StrictModel):
+    citation_id: str = Field(min_length=1)
+    figure_ref: str = Field(min_length=1)
+    purpose: str = Field(min_length=1)
+    extraction_instruction: str = Field(min_length=1)
+    status: Literal["user-action-required"] = "user-action-required"
+
+
 class SlidePlan(StrictModel):
     slide_id: str
     layout: Literal["cover", "single-figure", "comparison", "figure-text", "text-only"]
     communicative_goal: str = Field(min_length=1)
     title_mode: Literal["assertion", "question", "descriptive"]
     title: str = Field(min_length=1)
+    section_role: (
+        Literal[
+            "cover",
+            "critical-frame",
+            "background",
+            "prior-art",
+            "method",
+            "evidence",
+            "critical-synthesis",
+            "close",
+        ]
+        | None
+    ) = None
     assertion: str | None = None
     body: list[str] = Field(default_factory=list, max_length=6)
     panels: list[PanelPlan] = Field(default_factory=list, max_length=2)
+    visual_request: VisualRequest | None = None
     science: ScienceMetadata | None = None
     takeaway: str | None = None
     notes: list[str] = Field(default_factory=list)
@@ -282,7 +330,7 @@ class SlidePlan(StrictModel):
 
 
 class DeckPlan(StrictModel):
-    schema_version: Literal["1.0", "1.1"] = SCHEMA_VERSION
+    schema_version: Literal["1.0", "1.1", "1.2"] = SCHEMA_VERSION
     job_id: str
     scenario: Literal["paper-presentation"] = "paper-presentation"
     language: Literal["zh-CN", "en-US"]
@@ -294,7 +342,7 @@ class DeckPlan(StrictModel):
 
     @model_validator(mode="after")
     def validate_critical_contract(self) -> DeckPlan:
-        if self.schema_version == "1.1":
+        if self.schema_version in {"1.1", "1.2"}:
             if self.critical_frame is None:
                 raise ValueError("deck-plan 1.1 requires critical_frame")
             incomplete = [
@@ -304,8 +352,25 @@ class DeckPlan(StrictModel):
             ]
             if incomplete:
                 raise ValueError(
-                    "deck-plan 1.1 claims require scope and assessment: "
-                    + ", ".join(incomplete)
+                    "deck-plan 1.1 claims require scope and assessment: " + ", ".join(incomplete)
+                )
+        if self.schema_version == "1.2":
+            missing_roles = [slide.slide_id for slide in self.slides if slide.section_role is None]
+            if missing_roles:
+                raise ValueError(
+                    "deck-plan 1.2 slides require section_role: " + ", ".join(missing_roles)
+                )
+            uncovered = [
+                slide.slide_id
+                for slide in self.slides
+                if slide.section_role in {"background", "prior-art"}
+                and not slide.panels
+                and slide.visual_request is None
+            ]
+            if uncovered:
+                raise ValueError(
+                    "background and prior-art slides require a paper figure or visual_request: "
+                    + ", ".join(uncovered)
                 )
         return self
 

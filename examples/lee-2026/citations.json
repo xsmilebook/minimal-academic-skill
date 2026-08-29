@@ -94,10 +94,10 @@
     },
     {
       "citation_id": "citation-tonic",
-      "source_kind": "external-literature",
-      "source_id": null,
-      "short_text": "Lee et al., Nat Med, 2021",
-      "full_text": "Lee, J.-J. et al. A neuroimaging biomarker for sustained experimental and clinical pain. Nature Medicine 27, 174–182 (2021).",
+      "source_kind": "input",
+      "source_id": "source-reference-001",
+      "short_text": "Lee et al., Nat Med, 2021 · Fig. 1b (cropped)",
+      "full_text": "Lee, J.-J. et al. A neuroimaging biomarker for sustained experimental and clinical pain. Nature Medicine 27, 174–182 (2021), Fig. 1b, cropped from the publisher figure.",
       "doi": "10.1038/s41591-020-1142-7",
       "url": "https://doi.org/10.1038/s41591-020-1142-7",
       "status": "verified"

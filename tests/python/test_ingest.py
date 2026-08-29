@@ -98,3 +98,35 @@ def test_generated_figure_is_registered_with_disclosure(tmp_path: Path) -> None:
     assert asset.scientific_integrity.generated_content_disclosed is True
     assert asset.scientific_integrity.represents_observed_data is False
     assert any(item.source_id == asset.source_id for item in citations.citations)
+
+
+def test_reference_figure_is_registered_as_cited_paper_figure(tmp_path: Path) -> None:
+    paper = tmp_path / "paper.pdf"
+    reference = tmp_path / "reference-fig1.png"
+    create_synthetic_paper(paper)
+    Image.new("RGB", (1400, 900), "white").save(reference)
+    job = Job(
+        job_id="reference-job",
+        language="en-US",
+        duration_min=12,
+        audience="lab",
+        inputs=[
+            {"path": "paper.pdf", "role": "primary-source"},
+            {
+                "path": "reference-fig1.png",
+                "role": "reference-figure",
+                "citation_id": "citation-prior-art",
+                "figure_ref": "Fig. 1a-b",
+                "source_title": "Prior-art paper",
+                "doi": "10.1000/example",
+                "url": "https://doi.org/10.1000/example",
+            },
+        ],
+    )
+    manifest, citations = ingest_primary_pdf(job, tmp_path, tmp_path / "dist" / job.job_id)
+    asset = next(item for item in manifest.assets if item.asset_id == "reference-figure-001")
+    source = next(item for item in manifest.sources if item.source_id == asset.source_id)
+    assert source.source_role == "reference-source"
+    assert asset.kind == "embedded-image"
+    assert asset.source_locator.figure == "Fig. 1a-b"
+    assert any(item.citation_id == "citation-prior-art" for item in citations.citations)

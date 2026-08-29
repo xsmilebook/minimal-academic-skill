@@ -76,7 +76,7 @@ minimal-academic-slides/
 
 ```yaml
 scenario: paper-presentation
-language: zh-CN
+language: zh-CN  # use en-US for a fully English deck
 duration_min: 20
 audience: "跨方向实验室成员"
 primary_message: null              # 缺省时从输入推断并请求确认/显式记录
@@ -113,11 +113,12 @@ constraints:
 - `SourceRecord`：页码/幻灯片号、DOI/URL、许可、提取方式。
 - `CriticalFrame`：现象与时间尺度、既有基线、贯穿报告的评判问题和术语护栏。
 - `Claim`：文本、证据来源、范围，以及“证明/未证明/替代解释/下一步测试”评估。
-- `FigureAsset`：只允许带 `figure_ref` 的论文来源 `paper-figure-crop`，或带 generation record 的 `generated-figure` 进入 slide panel。
-- `SlidePlan`：主要交流目标、claim IDs、标题模式、可选 assertion、dominant evidence structure、内容组、必要拆页理由、视觉计划、notes、目标秒数、引用。
+- `FigureAsset`：只允许来自主论文或参考文献、带 `figure_ref` 的 `paper-figure-crop`，或带 generation record 的 `generated-figure` 进入 slide panel。
+- `VisualRequest`：当参考文献图尚未在本地可用时，记录 citation ID、精确 Figure/panel、用途、裁切要求与 `user-action-required` 状态。
+- `SlidePlan`：主要交流目标、section role、claim IDs、标题模式、可选 assertion、dominant evidence structure、内容组、必要拆页理由、视觉计划、notes、目标秒数、引用。
 - `DeckPlan`：场景、受众、总主张、叙事段落、主题和版本。
 
-生成器只接受通过 JSON Schema 验证的 `DeckPlan`。1.1 版强制 `critical_frame`，并要求每个进入主线的 claim 带范围和完整评估；1.0 仅为旧项目兼容，QA 标记 `LEGACY_DECK_PLAN`。
+生成器只接受通过 JSON Schema 验证的 `DeckPlan`。1.2 版在 1.1 的批判框架上增加 `section_role` 与背景视觉合同：`background` / `prior-art` 页必须使用已审阅的论文图，或给出精确 `visual_request`；1.0/1.1 仅作兼容。
 
 ### 交付目录
 
@@ -143,6 +144,7 @@ dist/<job-id>/
 ### 1. Ingest
 
 - PDF：提取页面文本、图注候选、嵌入图像和页面 PNG；页面 PNG 只能作为裁切源，不能直接进入 slide。
+- Reference figure：本地已有的出版者/论文 Figure 以 `reference-figure` 输入注册，必须提供 DOI/URL、原始 Figure/panel、来源标题和已知许可；它仍需经过 panel 裁切审阅。
 - Generated figure：验证 raster 文件、生成工具、prompt、人工复核和 `represents_observed_data: false`。
 - Notes：区分用户主张、待办、口头素材和不可公开信息。
 
@@ -164,7 +166,7 @@ dist/<job-id>/
 
 ### 4. Storyboard
 
-生成 `DeckPlan`，计算每段和每页目标秒数。每页只设一个主要交流目标；evidence-bearing slides 默认采用 assertion title，question framing、method overview、timeline、divider 和 backup 可使用问题式或描述式标题。多个 panel 可以共同组成一个 dominant evidence structure。[SC-01](source-catalog.md#sc-01) [SC-41](source-catalog.md#sc-41) 然后运行页面经济性检查：相邻同 `content_group` 页面必须合并，或由后一页的 `continuation_reason` 说明独立阅读任务。若总时间超限，按优先级移动到 backup，而不是缩字。逐页时间是 pacing heuristic，最终由 rehearsal 校准。Storyboard 是内容审批点；自动模式可继续，但仍保存 diffable JSON。
+生成 `DeckPlan`，计算每段和每页目标秒数。每页只设一个主要交流目标；evidence-bearing slides 默认采用 assertion title，question framing、method overview、timeline、divider 和 backup 可使用问题式或描述式标题。多个 panel 可以共同组成一个 dominant evidence structure。[SC-01](source-catalog.md#sc-01) [SC-41](source-catalog.md#sc-41) 背景页也必须视觉溯源：优先选择参考文献中直接展示现象、基线模型或研究设计的 Figure/panel；若图未在本地，写出精确 `visual_request`，不得以通用示意图替代。然后运行页面经济性检查：相邻同 `content_group` 页面必须合并，或由后一页的 `continuation_reason` 说明独立阅读任务。若总时间超限，按优先级移动到 backup，而不是缩字。逐页时间是 pacing heuristic，最终由 rehearsal 校准。Storyboard 是内容审批点；自动模式可继续，但仍保存 diffable JSON。
 
 ### 5. Asset preparation
 

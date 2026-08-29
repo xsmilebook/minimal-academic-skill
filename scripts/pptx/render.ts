@@ -215,7 +215,13 @@ function addTitle(
 
 function addBody(slide: PptxGenJS.Slide, plan: SlidePlan, theme: Theme, box: Box, report: LayoutElement[]): void {
   if (!plan.body.length) return;
-  const measurement = measureBodyText(plan.body, box, theme.fonts.body_pt);
+  let measurement: TextLayout & { box: Box };
+  try {
+    measurement = measureBodyText(plan.body, box, theme.fonts.body_pt);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`${plan.slide_id}: ${message}`);
+  }
   const text = plan.body.map((item) => `• ${item}`).join("\n");
   slide.addText(text, {
     ...measurement.box,

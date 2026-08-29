@@ -44,6 +44,7 @@
       "required": ["source_id", "path", "media_type", "status", "pages"],
       "properties": {
         "source_id": {"type": "string"},
+        "source_role": {"enum": ["primary-source", "reference-source", "generated-figure"]},
         "path": {"type": "string"},
         "media_type": {"type": "string"},
         "status": {"enum": ["ok", "needs-ocr", "encrypted", "unreadable"]},

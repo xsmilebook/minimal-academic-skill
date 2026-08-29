@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["schema_version", "job_id", "scenario", "language", "audience", "primary_message", "claims", "slides"],
   "properties": {
-    "schema_version": {"enum": ["1.0", "1.1"]},
+    "schema_version": {"enum": ["1.0", "1.1", "1.2"]},
     "job_id": {"type": "string"},
     "scenario": {"const": "paper-presentation"},
     "language": {"enum": ["zh-CN", "en-US"]},
@@ -129,6 +129,18 @@
         "crop": {"anyOf": [{"$ref": "#/$defs/crop"}, {"type": "null"}]}
       }
     },
+    "visualRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["citation_id", "figure_ref", "purpose", "extraction_instruction", "status"],
+      "properties": {
+        "citation_id": {"type": "string", "minLength": 1},
+        "figure_ref": {"type": "string", "minLength": 1},
+        "purpose": {"type": "string", "minLength": 1},
+        "extraction_instruction": {"type": "string", "minLength": 1},
+        "status": {"const": "user-action-required"}
+      }
+    },
     "slide": {
       "type": "object",
       "additionalProperties": false,
@@ -139,9 +151,11 @@
         "communicative_goal": {"type": "string", "minLength": 1},
         "title_mode": {"enum": ["assertion", "question", "descriptive"]},
         "title": {"type": "string", "minLength": 1},
+        "section_role": {"enum": ["cover", "critical-frame", "background", "prior-art", "method", "evidence", "critical-synthesis", "close", null]},
         "assertion": {"type": ["string", "null"]},
         "body": {"type": "array", "items": {"type": "string"}, "maxItems": 6},
         "panels": {"type": "array", "items": {"$ref": "#/$defs/panel"}, "maxItems": 2},
+        "visual_request": {"anyOf": [{"$ref": "#/$defs/visualRequest"}, {"type": "null"}]},
         "science": {
           "type": ["object", "null"],
           "additionalProperties": false,
@@ -167,7 +181,16 @@
         {"if": {"properties": {"layout": {"const": "single-figure"}}}, "then": {"properties": {"panels": {"minItems": 1, "maxItems": 1}}}},
         {"if": {"properties": {"layout": {"const": "comparison"}}}, "then": {"properties": {"panels": {"minItems": 2, "maxItems": 2}}}},
         {"if": {"properties": {"layout": {"enum": ["cover", "text-only"]}}}, "then": {"properties": {"panels": {"maxItems": 0}}}},
-        {"if": {"properties": {"layout": {"const": "figure-text"}}}, "then": {"properties": {"panels": {"maxItems": 1}}}}
+        {"if": {"properties": {"layout": {"const": "figure-text"}}}, "then": {"properties": {"panels": {"maxItems": 1}}}},
+        {
+          "if": {"properties": {"section_role": {"enum": ["background", "prior-art"]}}},
+          "then": {
+            "anyOf": [
+              {"properties": {"panels": {"minItems": 1}}},
+              {"required": ["visual_request"], "properties": {"visual_request": {"$ref": "#/$defs/visualRequest"}}}
+            ]
+          }
+        }
       ]
     }
   },
@@ -180,6 +203,17 @@
           "critical_frame": {"$ref": "#/$defs/criticalFrame"},
           "claims": {"items": {"required": ["scope", "assessment"]}},
           "slides": {"items": {"required": ["claim_ids"]}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "1.2"}}},
+      "then": {
+        "required": ["critical_frame"],
+        "properties": {
+          "critical_frame": {"$ref": "#/$defs/criticalFrame"},
+          "claims": {"items": {"required": ["scope", "assessment"]}},
+          "slides": {"items": {"required": ["claim_ids", "section_role"]}}
         }
       }
     }

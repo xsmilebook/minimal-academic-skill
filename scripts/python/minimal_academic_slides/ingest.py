@@ -139,6 +139,7 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
     )
     source = SourceRecord(
         source_id=source_id,
+        source_role="primary-source",
         path=relative_posix(root, pdf_path),
         media_type="application/pdf",
         status=status,
@@ -177,6 +178,7 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
         sources.append(
             SourceRecord(
                 source_id=generated_source_id,
+                source_role="generated-figure",
                 path=relative_posix(root, generated_path),
                 media_type=media_type,
                 status="ok",
@@ -214,6 +216,57 @@ def ingest_primary_pdf(job: Job, root: Path, out_dir: Path) -> tuple[AssetsManif
                     f"AI-generated conceptual figure using {generator}; reviewed by the presenter; "
                     "does not represent observed data."
                 ),
+                status="user-provided",
+            )
+        )
+
+    reference_figures = [item for item in job.inputs if item.role == "reference-figure"]
+    for reference_index, item in enumerate(reference_figures, start=1):
+        reference_path = resolve_workspace_path(root, item.path)
+        try:
+            with Image.open(reference_path) as opened:
+                width_px, height_px = opened.size
+                media_type = Image.MIME.get(opened.format or "", "application/octet-stream")
+        except OSError as exc:
+            raise ValueError(
+                f"reference-figure must be a readable raster image: {item.path}"
+            ) from exc
+        reference_source_id = f"source-reference-{reference_index:03d}"
+        reference_asset_id = f"reference-figure-{reference_index:03d}"
+        sources.append(
+            SourceRecord(
+                source_id=reference_source_id,
+                source_role="reference-source",
+                path=relative_posix(root, reference_path),
+                media_type=media_type,
+                status="ok",
+                title=item.source_title,
+                doi=item.doi,
+                pages=[],
+            )
+        )
+        assets.append(
+            FigureAsset(
+                asset_id=reference_asset_id,
+                source_id=reference_source_id,
+                path=relative_posix(root, reference_path),
+                kind="embedded-image",
+                width_px=width_px,
+                height_px=height_px,
+                source_locator=SourceLocator(figure=item.figure_ref),
+                operations=["register-publisher-figure"],
+                license=item.license,
+                scientific_integrity=ScientificIntegrity(reviewed=False),
+            )
+        )
+        citation_records.append(
+            CitationRecord(
+                citation_id=item.citation_id or f"citation-reference-{reference_index:03d}",
+                source_id=reference_source_id,
+                short_text=f"{item.source_title} · {item.figure_ref}",
+                full_text=f"{item.source_title}, {item.figure_ref}.",
+                doi=item.doi,
+                url=item.url or (f"https://doi.org/{item.doi}" if item.doi else None),
                 status="user-provided",
             )
         )

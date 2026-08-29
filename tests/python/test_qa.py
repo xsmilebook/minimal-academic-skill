@@ -114,6 +114,63 @@ def test_comparison_requires_science_metadata(tmp_path: Path) -> None:
     assert any(issue.code == "MISSING_SCIENCE_METADATA" for issue in issues)
 
 
+def test_visual_request_must_be_cited_on_its_slide(tmp_path: Path) -> None:
+    job = Job(
+        job_id="visual-request-job",
+        duration_min=10,
+        audience="lab",
+        inputs=[{"path": "paper.pdf", "role": "primary-source"}],
+    )
+    slides = [
+        {
+            "slide_id": f"s{i}",
+            "layout": "text-only",
+            "communicative_goal": "test",
+            "title_mode": "descriptive",
+            "title": f"Slide {i}",
+            "target_seconds": 100,
+            "visual_request": {
+                "citation_id": "citation-background",
+                "figure_ref": "Fig. 1A-B",
+                "purpose": "show the phenomenon",
+                "extraction_instruction": "keep axes",
+            }
+            if i == 1
+            else None,
+        }
+        for i in range(1, 5)
+    ]
+    deck = DeckPlan(
+        job_id="visual-request-job",
+        language="zh-CN",
+        audience="lab",
+        primary_message="test",
+        claims=[],
+        slides=slides,
+    )
+    citations = Citations(
+        job_id="visual-request-job",
+        citations=[
+            {
+                "citation_id": "citation-background",
+                "source_kind": "external-literature",
+                "short_text": "Background paper",
+                "full_text": "Background paper.",
+                "doi": "10.1000/example",
+                "status": "verified",
+            }
+        ],
+    )
+    issues = collect_issues(
+        job,
+        deck,
+        AssetsManifest(job_id="visual-request-job", sources=[], assets=[]),
+        citations,
+        tmp_path,
+    )
+    assert any(issue.code == "UNCITED_VISUAL_REQUEST" for issue in issues)
+
+
 def test_raw_pdf_page_cannot_be_used_as_slide_visual(tmp_path: Path) -> None:
     asset_path = tmp_path / "page.png"
     asset_path.write_bytes(b"not-read-by-qa")
@@ -349,7 +406,9 @@ def test_adjacent_content_group_requires_distinct_continuation_reason(tmp_path: 
         Citations(job_id=job.job_id, citations=[]),
         tmp_path,
     )
-    assert any(issue.code == "REDUNDANT_ADJACENT_SLIDE" and issue.slide_id == "s2" for issue in issues)
+    assert any(
+        issue.code == "REDUNDANT_ADJACENT_SLIDE" and issue.slide_id == "s2" for issue in issues
+    )
 
 
 def test_layout_report_rejects_fixed_oversized_body_box(tmp_path: Path) -> None:

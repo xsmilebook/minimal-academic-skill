@@ -24,7 +24,13 @@
         "required": ["path", "role"],
         "properties": {
           "path": {"type": "string", "minLength": 1},
-          "role": {"enum": ["primary-source", "author-notes", "generated-figure"]},
+          "role": {"enum": ["primary-source", "reference-figure", "author-notes", "generated-figure"]},
+          "citation_id": {"type": ["string", "null"]},
+          "figure_ref": {"type": ["string", "null"]},
+          "source_title": {"type": ["string", "null"]},
+          "doi": {"type": ["string", "null"]},
+          "url": {"type": ["string", "null"]},
+          "license": {"type": ["string", "null"]},
           "generation": {
             "type": ["object", "null"],
             "additionalProperties": false,
@@ -46,6 +52,16 @@
               "properties": {"generation": {"type": "object"}}
             },
             "else": {"properties": {"generation": {"type": "null"}}}
+          },
+          {
+            "if": {"properties": {"role": {"const": "reference-figure"}}},
+            "then": {
+              "required": ["citation_id", "figure_ref", "source_title"],
+              "anyOf": [
+                {"required": ["doi"], "properties": {"doi": {"type": "string", "minLength": 1}}},
+                {"required": ["url"], "properties": {"url": {"type": "string", "minLength": 1}}}
+              ]
+            }
           }
         ]
       }

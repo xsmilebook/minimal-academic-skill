@@ -110,6 +110,84 @@ def test_generated_figure_requires_reviewed_non_data_generation_record() -> None
     assert job.inputs[1].generation.represents_observed_data is False
 
 
+def test_reference_figure_requires_exact_source_metadata() -> None:
+    with pytest.raises(ValidationError, match="reference-figure inputs require"):
+        Job.model_validate(
+            {
+                "job_id": "reference-job",
+                "duration_min": 10,
+                "audience": "lab",
+                "inputs": [
+                    {"path": "paper.pdf", "role": "primary-source"},
+                    {"path": "figure.png", "role": "reference-figure"},
+                ],
+            }
+        )
+
+
+def test_deck_plan_12_requires_background_visual_or_exact_request() -> None:
+    base_slide = {
+        "layout": "text-only",
+        "communicative_goal": "frame the paper",
+        "title_mode": "descriptive",
+        "title": "Background",
+        "target_seconds": 30,
+        "claim_ids": ["c1"],
+    }
+    with pytest.raises(ValidationError, match="paper figure or visual_request"):
+        DeckPlan.model_validate(
+            {
+                "schema_version": "1.2",
+                "job_id": "visual-contract",
+                "language": "en-US",
+                "audience": "lab",
+                "primary_message": "test",
+                "critical_frame": {
+                    "phenomenon": {
+                        "construct": "pain",
+                        "temporal_scales": ["seconds"],
+                        "observability": "rating",
+                        "short_timescale_rationale": "ratings vary",
+                        "citation_ids": ["c-ref"],
+                    },
+                    "prior_art": [
+                        {
+                            "approach": "group model",
+                            "training_unit": "people",
+                            "evaluation_unit": "people",
+                            "strength": "shared signal",
+                            "limitation": "individual fit",
+                            "paper_increment": "within-person model",
+                            "citation_ids": ["c-ref"],
+                        }
+                    ],
+                    "evaluation_questions": ["q1", "q2", "q3"],
+                    "terminology_guardrails": [],
+                },
+                "claims": [
+                    {
+                        "claim_id": "c1",
+                        "text": "claim",
+                        "origin": "source-supported",
+                        "status": "supported",
+                        "scope": "observation",
+                        "assessment": {
+                            "demonstrated": "yes",
+                            "not_demonstrated": "no",
+                            "alternative_explanations": [],
+                            "next_test": "test",
+                        },
+                        "evidence_source_ids": [],
+                    }
+                ],
+                "slides": [
+                    {**base_slide, "slide_id": f"s{i}", "section_role": "background"}
+                    for i in range(4)
+                ],
+            }
+        )
+
+
 def test_deck_plan_11_requires_critical_frame_and_claim_assessment() -> None:
     with pytest.raises(ValidationError, match="critical_frame"):
         DeckPlan.model_validate(

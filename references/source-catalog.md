@@ -260,7 +260,7 @@
 
 ### SC-55
 
-**E1 · primary_research｜Baliki, M. N., et al. (2006). “Chronic pain and the emotional brain: specific brain activity associated with spontaneous fluctuations of intensity of chronic back pain.” Journal of Neuroscience, 26(47), 12165–12173.** 通过连续评分研究慢性背痛自发强度波动，支持“慢性疼痛并非只在日/周尺度变化，扫描过程中也存在可观察波动”的背景论证。DOI: 10.1523/JNEUROSCI.3576-06.2006. [PubMed](https://pubmed.ncbi.nlm.nih.gov/17122041/)
+**E1 · primary_research｜Baliki, M. N., et al. (2006). “Chronic pain and the emotional brain: specific brain activity associated with spontaneous fluctuations of intensity of chronic back pain.” Journal of Neuroscience, 26(47), 12165–12173.** 通过连续评分研究慢性背痛自发强度波动；Fig. 1A–B 展示实际评分轨迹及 sustained/increasing phase，可直接支撑短时间尺度背景页。DOI: 10.1523/JNEUROSCI.3576-06.2006. [文章与 Figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4177069/)
 
 ### SC-56
 
@@ -268,7 +268,7 @@
 
 ### SC-57
 
-**E1 · primary_research｜Lee, J.-J., et al. (2021). “A neuroimaging biomarker for sustained experimental and clinical pain.” Nature Medicine, 27, 174–182.** 基于多研究、多样本构建并外部验证持续疼痛的跨个体 signature；用于说明已有 group-level tonic pain decoder 的强基线。DOI: 10.1038/s41591-020-1142-7. [PubMed](https://pubmed.ncbi.nlm.nih.gov/33398186/)
+**E1 · primary_research｜Lee, J.-J., et al. (2021). “A neuroimaging biomarker for sustained experimental and clinical pain.” Nature Medicine, 27, 174–182.** 基于多研究、多样本构建并外部验证持续疼痛的跨个体 signature；Fig. 1a–b 明确给出研究问题、群体模型开发、模型选择与独立测试流程，可作为 prior-art 页的直接视觉证据。DOI: 10.1038/s41591-020-1142-7. [文章与 Figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC8447264/)
 
 ### SC-58
 

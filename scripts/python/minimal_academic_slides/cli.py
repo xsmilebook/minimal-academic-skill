@@ -56,6 +56,31 @@ def _artifact_paths(
     )
 
 
+def _write_visual_requests(out_dir: Path, deck: DeckPlan, citations: Citations) -> None:
+    citation_map = {item.citation_id: item for item in citations.citations}
+    requests = [slide for slide in deck.slides if slide.visual_request is not None]
+    lines = ["# Visual extraction requests", ""]
+    if not requests:
+        lines.append("No user-supplied reference figures are pending.")
+    for slide in requests:
+        request = slide.visual_request
+        assert request is not None
+        citation = citation_map.get(request.citation_id)
+        lines.extend(
+            [
+                f"## {slide.slide_id}: {slide.title}",
+                "",
+                f"- Source: {citation.full_text if citation else request.citation_id}",
+                f"- Figure/panel: `{request.figure_ref}`",
+                f"- Purpose: {request.purpose}",
+                f"- Extraction: {request.extraction_instruction}",
+                f"- Status: `{request.status}`",
+                "",
+            ]
+        )
+    (out_dir / "visual-requests.md").write_text("\n".join(lines), encoding="utf-8")
+
+
 @app.command("init")
 def initialize_job(
     job_file: Path = typer.Argument(..., help="Relative path for the new job.yaml"),
@@ -131,6 +156,7 @@ def validate_contracts(
         and isinstance(manifest, AssetsManifest)
         and isinstance(citation_set, Citations)
     )
+    _write_visual_requests(out_dir, deck, citation_set)
     issues = collect_issues(job, deck, manifest, citation_set, root)
     errors = [issue for issue in issues if issue.severity == "error"]
     if errors:
@@ -158,6 +184,7 @@ def build(
         and isinstance(manifest, AssetsManifest)
         and isinstance(citation_set, Citations)
     )
+    _write_visual_requests(out_dir, deck, citation_set)
     errors = [
         issue
         for issue in collect_issues(job, deck, manifest, citation_set, root)

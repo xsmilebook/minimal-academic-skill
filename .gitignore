@@ -9,5 +9,6 @@ __pycache__/
 .coverage
 release/
 examples/*.pdf
+examples/*Figure*.png
 .DS_Store
 Thumbs.db
